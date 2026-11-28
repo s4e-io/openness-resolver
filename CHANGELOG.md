@@ -11,6 +11,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 - Openness advisories: the `advisories` field of the app mapper (or `resolve --advisories <file>`, default `<data-dir>/advisories/advisories.json`) holds `openness-advisories/1` advisories, read and reports the CVEs of catalog applications that the NVD has not analyzed yet, with `detection_method` `openness_advisory_range` and the advisory page in `rule.source_url`. A CVE the NVD already reports for the application is left to the NVD. Several ranges per CVE cover release lines with their own fixed versions.
 
+## [0.10.1] - 2026-11-28
+
+### Fixed
+
+- A file probe whose signature the collector could not read (`signature_status` `error`, `unknown_error` or empty) is no verdict: the name match stands with a note and, with `version_from_file`, the version comes from the file. It used to drop the application as `verify_failed`. A candidate path where the file is missing no longer outweighs a file that is there; a bad signature or another signer still refuses the match.
+
 ## [0.10.0] - 2026-11-19
 
 ### Added
