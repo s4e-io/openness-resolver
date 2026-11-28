@@ -69,15 +69,19 @@ func TestAdvisoryFindings(t *testing.T) {
 	}
 }
 
-// When the NVD has not listed the CVE for this version yet but has for others, the
-// advisory still reports it; once the NVD range covers the version, the NVD does.
-func TestAdvisoryYieldsToNVDPerVersion(t *testing.T) {
+// Once the NVD lists a CVE for the product, its ranges decide for every version: the
+// advisory steps back even where its own range is wider.
+func TestAdvisoryYieldsToNVD(t *testing.T) {
 	d := advData(t)
 	d.SetAdvisories(loadAdv(t, advFile))
+	// 25.01 is outside the NVD range of CVE-NVD-1 (< 24.09) but inside the advisory's (< 26.06).
 	res := d.Evaluate(ev(map[string]any{"product_name": "7-Zip 25.01 (x64)", "display_version": "25.01"}), Options{})
 	got := byCVE(res.Findings)
-	if f, ok := got["CVE-NVD-1"]; !ok || f.Advisory != "7-zip-before-26-06" {
-		t.Fatalf("25.01 is outside the NVD range but inside the advisory: %+v", res.Findings)
+	if _, ok := got["CVE-NVD-1"]; ok {
+		t.Fatalf("the advisory overrode the NVD's range: %+v", res.Findings)
+	}
+	if got["CVE-NEW-1"].Advisory != "7-zip-before-26-06" {
+		t.Fatalf("a CVE the NVD does not list was dropped: %+v", res.Findings)
 	}
 	res = d.Evaluate(ev(map[string]any{"product_name": "7-Zip 26.06 (x64)", "display_version": "26.06"}), Options{})
 	if len(res.Findings) != 0 {

@@ -118,7 +118,7 @@ func (d *Data) SetAdvisories(a *Advisories) {
 }
 
 // advisoryVulns adds the findings of the active advisories of entry p at version ver, for
-// the CVEs the NVD did not report (seen). A CVE named by several advisories is one finding:
+// the CVEs the NVD does not list for the product (seen). A CVE named by several advisories is one finding:
 // every range of every advisory counts, the highest fixed version among the ranges the
 // version is in and the highest severity win, and the finding names each advisory. It
 // returns the CVEs it added.
@@ -174,7 +174,7 @@ func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool
 			CVEID: cve, AdvisoryIDs: ids, BinaryPackage: p.Name, SourcePackage: p.ID,
 			InstalledVersion: ver, FixedVersion: h.fix, Verified: p.Verified,
 			Advisory: first.ID, AdvisoryURL: first.URL,
-			Reasons: []string{fmt.Sprintf("%s %s is in an affected range of Openness advisory %s; the NVD has not listed this version yet",
+			Reasons: []string{fmt.Sprintf("%s %s is in an affected range of Openness advisory %s; the NVD has not analyzed this CVE for the product yet",
 				p.Name, ver, strings.Join(ids, ", "))},
 		}
 		if h.cvss > 0 {

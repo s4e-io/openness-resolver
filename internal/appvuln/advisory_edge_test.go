@@ -26,11 +26,12 @@ func TestAdvisoryEdgeCases(t *testing.T) {
 		return map[string]any{"product_name": name, "display_version": ver}
 	}
 
-	t.Run("NVD covers other versions only", func(t *testing.T) {
-		// 24.08 is outside the NVD range 20.0 to 22.0: the advisory reports CVE-2026-0001 for it.
+	t.Run("NVD lists the CVE for other versions only", func(t *testing.T) {
+		// 24.08 is outside the NVD range 20.0 to 22.0: the NVD decides, so no finding,
+		// although the advisory's range would cover it.
 		f := byCVE(d.Evaluate(ev(app("7-Zip 24.08 (x64)", "24.08")), Options{}).Findings)
-		if f["CVE-2026-0001"].Advisory != "a7z" {
-			t.Fatalf("%+v", f)
+		if _, ok := f["CVE-2026-0001"]; ok {
+			t.Fatalf("the advisory overrode the NVD: %+v", f)
 		}
 		// 21.07 is inside it: the NVD reports it, once.
 		res := d.Evaluate(ev(app("7-Zip 21.07 (x64)", "21.07")), Options{})

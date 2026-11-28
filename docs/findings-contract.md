@@ -168,9 +168,9 @@ Metadata file (`<data-dir>/mapper/app-mapper.json.gz.meta.json`):
 - Openness advisories (format `openness-advisories/1`, inside the mapper under
   `advisories`, or a file given with `--advisories`): for a
   catalog application, each active advisory lists CVEs with affected ranges in the
-  mapper's range form. A CVE the NVD data already reports for that application and
-  version is not repeated, so the advisory steps back as soon as the NVD covers the
-  version. Otherwise the finding has `detection_method` `openness_advisory_range`,
+  mapper's range form. A CVE the NVD lists for the product (any of its CPEs) is the
+  NVD's: its ranges decide for every version and the advisory steps back, also where its
+  own range is wider. Otherwise the finding has `detection_method` `openness_advisory_range`,
   `vendor_status` `openness_advisory`, `advisory_ids` the advisory id, `rule_ids`
   `openness-advisory:<id>:<cve>` and `rule.source_url` the advisory page. A
   withdrawn advisory produces nothing. `rule_coverage.sources` lists
