@@ -67,6 +67,9 @@ func verify(p *Product, a app) (strength, fileVersion, note string) {
 	}
 	var reasons []string
 	checked := false
+	unread := false // a file of the product is there but its signature could not be read
+	wrong := false  // a file of the product is there with a bad signature or another signer
+	unchecked := "" // that file's version
 	if f := p.Verify.File; f != nil {
 		for _, c := range a.FileChecks {
 			if c.ProbeID != p.ID {
@@ -76,13 +79,25 @@ func verify(p *Product, a app) (strength, fileVersion, note string) {
 				reasons = append(reasons, fmt.Sprintf("%s: %s", c.Path, c.Error))
 				continue // not checked: no verdict from this file
 			}
+			if c.Exists && signatureUnread(c.SignatureStatus) {
+				// The collector could not run the signature check (a PowerShell module that
+				// did not load, a timeout): no verdict, not a failed one.
+				reasons = append(reasons, fmt.Sprintf("%s: signature not checked (%s)", c.Path, orNone(firstLine(c.Error))))
+				unread = true
+				if f.VersionFromFile && unchecked == "" {
+					unchecked = c.FileVersion
+				}
+				continue
+			}
 			checked = true
 			switch {
 			case !c.Exists:
 				reasons = append(reasons, c.Path+" is not there")
 			case c.SignatureStatus != "valid":
+				wrong = true
 				reasons = append(reasons, fmt.Sprintf("%s signature is %s", c.Path, orNone(c.SignatureStatus)))
 			case !strings.EqualFold(strings.TrimSpace(c.SignerCN), strings.TrimSpace(f.Signer)):
+				wrong = true
 				reasons = append(reasons, fmt.Sprintf("%s is signed by %q, not %q", c.Path, c.SignerCN, f.Signer))
 			default:
 				if f.VersionFromFile {
@@ -95,10 +110,32 @@ func verify(p *Product, a app) (strength, fileVersion, note string) {
 	if len(p.Verify.ProductCodes) > 0 {
 		reasons = append(reasons, "its uninstall key is none of the product's codes")
 	}
-	if checked || p.Verify.File == nil {
+	// The product's file is there but unread: the other candidate places it is missing
+	// from (Program Files (x86) next to Program Files) say nothing against it.
+	if wrong || (checked && !unread) || p.Verify.File == nil {
 		return "", "", strings.Join(reasons, "; ")
 	}
-	return StrengthName, "", "not confirmed: the product's file could not be checked (" + orNone(strings.Join(reasons, "; ")) + ")"
+	return StrengthName, unchecked, "not confirmed: the product's file could not be checked (" + orNone(strings.Join(reasons, "; ")) + ")"
+}
+
+// signatureUnread says the collector found the file but could not read its signature:
+// "error" (the check itself failed) or "unknown_error", or no status at all.
+func signatureUnread(status string) bool {
+	switch status {
+	case "", "error", "unknown_error":
+		return true
+	}
+	return false
+}
+
+func firstLine(s string) string {
+	if i := strings.IndexAny(s, "\r\n"); i >= 0 {
+		s = s[:i]
+	}
+	if len(s) > 160 {
+		s = s[:160]
+	}
+	return s
 }
 
 func orNone(s string) string {
