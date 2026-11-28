@@ -118,45 +118,101 @@ func (d *Data) SetAdvisories(a *Advisories) {
 }
 
 // advisoryVulns adds the findings of the active advisories of entry p at version ver, for
-// the CVEs the NVD did not report (seen). It returns the CVEs it added.
+// the CVEs the NVD did not report (seen). A CVE named by several advisories is one finding:
+// every range of every advisory counts, the highest fixed version among the ranges the
+// version is in and the highest severity win, and the finding names each advisory. It
+// returns the CVEs it added.
 func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool, out *[]Finding) (cves []string, worst, fixed string) {
+	type hit struct {
+		advs     []*Advisory
+		fix, sev string
+		cvss     float64
+	}
+	hits := map[string]*hit{}
+	var order []string
 	for _, adv := range d.advisories[p.ID] {
 		for _, v := range adv.Vulns {
 			if seen[v.CVE] {
 				continue
 			}
-			fix, hit := affected(ver, v.Ranges, false)
-			if !hit {
+			fix, ok := affectedMax(ver, v.Ranges)
+			if !ok {
 				continue
 			}
-			seen[v.CVE] = true
-			sev := strings.ToLower(v.Severity)
-			if sev == "" {
-				sev = "unknown"
+			h := hits[v.CVE]
+			if h == nil {
+				h = &hit{}
+				hits[v.CVE] = h
+				order = append(order, v.CVE)
 			}
-			f := Finding{
-				FindingID: "app:" + p.ID + ":" + ver + ":" + v.CVE, Scope: scope, State: "vulnerable", Severity: sev,
-				CVEID: v.CVE, AdvisoryIDs: []string{adv.ID}, BinaryPackage: p.Name, SourcePackage: p.ID,
-				InstalledVersion: ver, FixedVersion: fix, Verified: p.Verified,
-				Advisory: adv.ID, AdvisoryURL: adv.URL,
-				Reasons: []string{fmt.Sprintf("%s %s is in an affected range of Openness advisory %s; the NVD has not listed this version yet", p.Name, ver, adv.ID)},
+			h.advs = append(h.advs, adv)
+			if fix != "" && Compare(fix, h.fix) > 0 {
+				h.fix = fix
 			}
-			if v.CVSS > 0 {
-				score := v.CVSS
-				f.CVSSScore = &score
+			if sev := strings.ToLower(v.Severity); sevRank[sev] > sevRank[h.sev] || h.sev == "" {
+				h.sev = sev
 			}
-			if !p.Verified {
-				f.Reasons = append(f.Reasons, "application matched to the catalog automatically, not reviewed yet")
-			}
-			*out = append(*out, f)
-			cves = append(cves, v.CVE)
-			if sevRank[sev] > sevRank[worst] {
-				worst = sev
-			}
-			if fix != "" && Compare(fix, fixed) > 0 {
-				fixed = fix
+			if v.CVSS > h.cvss {
+				h.cvss = v.CVSS
 			}
 		}
 	}
+	for _, cve := range order {
+		h := hits[cve]
+		seen[cve] = true
+		sev := h.sev
+		if sev == "" {
+			sev = "unknown"
+		}
+		ids := make([]string, 0, len(h.advs))
+		for _, a := range h.advs {
+			ids = append(ids, a.ID)
+		}
+		first := h.advs[0]
+		f := Finding{
+			FindingID: "app:" + p.ID + ":" + ver + ":" + cve, Scope: scope, State: "vulnerable", Severity: sev,
+			CVEID: cve, AdvisoryIDs: ids, BinaryPackage: p.Name, SourcePackage: p.ID,
+			InstalledVersion: ver, FixedVersion: h.fix, Verified: p.Verified,
+			Advisory: first.ID, AdvisoryURL: first.URL,
+			Reasons: []string{fmt.Sprintf("%s %s is in an affected range of Openness advisory %s; the NVD has not listed this version yet",
+				p.Name, ver, strings.Join(ids, ", "))},
+		}
+		if h.cvss > 0 {
+			score := h.cvss
+			f.CVSSScore = &score
+		}
+		if !p.Verified {
+			f.Reasons = append(f.Reasons, "application matched to the catalog automatically, not reviewed yet")
+		}
+		*out = append(*out, f)
+		cves = append(cves, cve)
+		if sevRank[sev] > sevRank[worst] {
+			worst = sev
+		}
+		if h.fix != "" && Compare(h.fix, fixed) > 0 {
+			fixed = h.fix
+		}
+	}
 	return cves, worst, fixed
+}
+
+// affectedMax is affected over every range: whether version v is in one, and the highest
+// fixed version among those it is in, so overlapping ranges never promise an early fix.
+func affectedMax(v string, rs []Range) (string, bool) {
+	fix, any := "", false
+	for _, r := range rs {
+		f, ok := affected(v, []Range{r}, false)
+		if !ok {
+			continue
+		}
+		any = true
+		if f == "" {
+			// A range without a fixed version: no update is known to fix it.
+			return "", true
+		}
+		if Compare(f, fix) > 0 {
+			fix = f
+		}
+	}
+	return fix, any
 }
