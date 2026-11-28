@@ -86,3 +86,31 @@ func TestProbes(t *testing.T) {
 		t.Fatalf("builtin probes: %v", err)
 	}
 }
+
+// A signature the collector could not read (seen on Windows Server when the collector runs
+// under PowerShell 7: Microsoft.PowerShell.Security does not load) is no verdict. The name
+// match stands and the version comes from the file when the entry takes it from there.
+func TestVerifySignatureNotRead(t *testing.T) {
+	p := &Product{ID: "Zoom.Zoom", Name: "Zoom", Verify: &Verify{File: &VerifyFile{Path: `Zoom\bin\Zoom.exe`, Base: "program_files",
+		Signer: "Zoom Communications, Inc.", VersionFromFile: true}}}
+	a := app{ProductName: "Zoom Workplace (64-bit)", DisplayVersion: "7.2.51704", FileChecks: []fileCheck{
+		{ProbeID: "Zoom.Zoom", Path: `C:\Program Files\Zoom\bin\Zoom.exe`, Exists: true, FileVersion: "7.2.5.51704", SignatureStatus: "error",
+			Error: "The 'Get-AuthenticodeSignature' command was found in the module 'Microsoft.PowerShell.Security', but the module could not be loaded."},
+		{ProbeID: "Zoom.Zoom", Path: `C:\Program Files (x86)\Zoom\bin\Zoom.exe`, Exists: false},
+	}}
+	strength, ver, note := verify(p, a)
+	if strength != StrengthName || ver != "7.2.5.51704" || !strings.Contains(note, "signature not checked") {
+		t.Fatalf("strength %q version %q note %q", strength, ver, note)
+	}
+	// A bad signature at the other place refuses it, unread or not.
+	a.FileChecks[1] = fileCheck{ProbeID: "Zoom.Zoom", Path: `C:\Program Files (x86)\Zoom\bin\Zoom.exe`, Exists: true, SignatureStatus: "valid", SignerCN: "Someone Else"}
+	if strength, _, _ := verify(p, a); strength != "" {
+		t.Fatalf("a file signed by someone else was accepted: %q", strength)
+	}
+	a.FileChecks[1] = fileCheck{ProbeID: "Zoom.Zoom", Path: `C:\Program Files (x86)\Zoom\bin\Zoom.exe`, Exists: false}
+	// A signature that was read and is wrong still refuses the match.
+	a.FileChecks[0].SignatureStatus, a.FileChecks[0].Error = "not_trusted", ""
+	if strength, _, _ := verify(p, a); strength != "" {
+		t.Fatalf("an untrusted signature was accepted: %q", strength)
+	}
+}
