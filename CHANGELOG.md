@@ -7,6 +7,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-11-28
+
+### Fixed
+
+- A file probe whose signature the collector could not read (`signature_status` `error`, `unknown_error` or empty) is no verdict: the name match stands with a note and, with `version_from_file`, the version comes from the file. It used to drop the application as `verify_failed`. A candidate path where the file is missing no longer outweighs a file that is there; a bad signature or another signer still refuses the match.
+
 ## [0.10.0] - 2026-11-19
 
 ### Added
