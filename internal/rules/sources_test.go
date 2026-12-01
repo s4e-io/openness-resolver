@@ -114,7 +114,17 @@ func TestHostSourcesVendorWideFeeds(t *testing.T) {
 	if srcs, err := HostSources("ubuntu", "jammy"); err != nil || srcs[0].ID != "ubuntu-oval-usn-jammy" {
 		t.Errorf("ubuntu falls back to release feeds: %+v %v", srcs, err)
 	}
-	for _, d := range []string{"oracle", "amazon", "centos", "sles"} {
+	for _, rel := range []string{"8", "9", "10"} {
+		srcs, err := HostSources("oracle", rel)
+		if err != nil || len(srcs) != 1 || srcs[0].ID != "oracle-elsa-"+rel || srcs[0].Parser != "oracle-elsa" ||
+			srcs[0].URL != "https://linux.oracle.com/security/oval/com.oracle.elsa-ol"+rel+".xml.bz2" {
+			t.Errorf("oracle %s: %+v %v", rel, srcs, err)
+		}
+	}
+	if _, err := HostSources("oracle", "7"); err == nil {
+		t.Error("oracle 7 must have no source")
+	}
+	for _, d := range []string{"amazon", "centos", "sles"} {
 		if _, err := HostSources(d, "9"); err == nil {
 			t.Errorf("%s must have no source", d)
 		}

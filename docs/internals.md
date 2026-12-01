@@ -208,6 +208,7 @@ Feed sources:
 | Ubuntu USN OVAL | Canonical | dpkg | Host Ubuntu packages |
 | Alpine secdb | Alpine | apk | Alpine hosts (branch from `VERSION_ID`, 3.20.10 is `v3.20`) and container images |
 | Amazon Linux updateinfo | Amazon | rpm | Amazon Linux 2 and 2023 hosts (ALAS, core repository `updateinfo.xml.gz`) |
+| Oracle ELSA OVAL | Oracle | rpm | Oracle Linux 8, 9 and 10 hosts and images (`com.oracle.elsa-ol<major>.xml.bz2`) |
 | OSV API | OSV.dev | pypi | PyPI Python packages |
 | MSRC CVRF | Microsoft | winbuild | Windows OS builds (monthly documents, `--months`, default 24) |
 
@@ -222,7 +223,7 @@ OPENNESS_OSV_URL=https://mirror.example/data/v1/osv/query \
   openness-resolver feed sync --data-dir data --for host.openness --pypi-only
 ```
 
-Every kind imports: Ubuntu OVAL (`.xml.bz2`), Alpine secdb (`main.json`, `community.json`; one keeps the other's rules), Debian tracker JSON, vendor OSV `all.zip`, Amazon `updateinfo.xml.gz`, MSRC CVRF month JSON. The mirror's ids (`debian-tracker`, `osv-redhat`, `amazon-al2`, `amazon-al2023`, `msrc-2026-Oct`) are accepted next to the registry ids. `OPENNESS_OSV_HEADERS` adds headers to the OSV queries, one `Name: value` per line.
+Every kind imports: Ubuntu OVAL (`.xml.bz2`), Alpine secdb (`main.json`, `community.json`; one keeps the other's rules), Debian tracker JSON, vendor OSV `all.zip`, Amazon `updateinfo.xml.gz`, Oracle ELSA OVAL `.xml.bz2`, MSRC CVRF month JSON. The mirror's ids (`debian-tracker`, `osv-redhat`, `amazon-al2`, `amazon-al2023`, `msrc-2026-Oct`) are accepted next to the registry ids. `OPENNESS_OSV_HEADERS` adds headers to the OSV queries, one `Name: value` per line.
 
 ---
 
@@ -250,6 +251,15 @@ release + source_package + binary_package + CVE/advisory
 2. Keep `type="security"` updates of the release's own collection that name at least one CVE; count everything else as a rejection.
 3. Emit one binary-package rule per CVE with the fixed `[epoch:]version-release`; skip debuginfo and source rpms; one arch-free rule when all architectures share the fixed version.
 4. Amazon Linux 2023 remediation hints use `dnf upgrade --releasever=latest`, because the host's repositories are locked to its release version; Amazon Linux 2 uses `yum update`. Amazon Linux 2 extras topics are not covered.
+
+### Oracle ELSA OVAL parser (`internal/feed/oracle`)
+
+1. One document per major release (`com.oracle.elsa-ol<major>.xml.bz2`); every definition is an ELSA, ELBA (bug fix) or ELEA (enhancement). Only ELSA definitions that name a CVE are kept; the rest are counted as rejections.
+2. Walk each definition's criteria. A package test (`rpminfo` `evr` `less than`) is kept only when the release test on its path (`oraclelinux-release` version `^<major>`) names the release being parsed: UEK advisories carry branches for several releases. The arch test on the path (`aarch64`, `x86_64`) becomes the rule's architecture; one arch-free rule when every architecture has the same fixed version.
+3. A version pattern next to the EVR (UEK `5.15.0`, module stream `^1\.20\.`) names the line the fix is for and becomes `introduced_version`, so UEK 6 (5.4.17) is not matched against the UEK 7 fix.
+4. Variant builds: a release pattern test (`openssl is ksplice-based`, `gnutls is fips patched`) marks the Ksplice userspace and FIPS builds. They use their own epoch (2 and 10), so their fixes get `introduced_version` `<epoch>:0`: a standard build is never compared with them. A variant whose epoch is not above the standard build's is left out.
+5. Every `kernel-uek*` subpackage is built from the `kernel-uek` source RPM: their rules are folded into one source rule per CVE, matched through each installed package's source.
+6. The signing key and module-enabled tests are not evaluated. Remediation hints use `dnf upgrade`.
 
 ### Alpine secdb parser (`internal/feed/alpine`)
 
@@ -446,7 +456,7 @@ Each distribution has:
 For each container group (by image digest):
 
 1. Alpine images: infer the branch from anchor package versions, match the packages to Alpine secdb rules and compare with the **apk** comparator.
-2. Debian, Ubuntu and RPM-family images (rhel, rocky, almalinux, amazon, opensuse): map the image's `os_release` (collector `containers` 1.2.0+) the way the host `operating_system` is mapped (aliases, codename from `VERSION_CODENAME` or the `VERSION_ID` map, same support matrix), then match by binary and source package with the host evaluator of that distribution and release and its comparator. Kernel rules are skipped (an image has no running kernel).
+2. Debian, Ubuntu and RPM-family images (rhel, rocky, almalinux, oracle, amazon, opensuse): map the image's `os_release` (collector `containers` 1.2.0+) the way the host `operating_system` is mapped (aliases, codename from `VERSION_CODENAME` or the `VERSION_ID` map, same support matrix), then match by binary and source package with the host evaluator of that distribution and release and its comparator. Kernel rules are skipped (an image has no running kernel).
 3. An image with packages that cannot be evaluated (no os-release, unsupported distribution or release, no rules loaded) is a `container_not_covered` gap: coverage `partial`, exit 0. So is an image whose package database the collector could not read: the container's `packages_error` (collector `containers` 1.3.0+), or on older evidence a `containers` module error `<container id>: <reason>` whose reason names a timeout or failure (`rpm_timeout`). An image without a package database (scratch) is only a note.
 4. Scope = `container`; include `image_digest` and `container_ids[]`.
 
@@ -547,7 +557,7 @@ Groups are ordered by `closes.count` descending, then source package, then actio
 | `advisory_ids[]` | USN, GHSA, or other advisory IDs |
 | `comparison` | Exact comparator expression and result |
 | `rule` | Which vendor rule was chosen |
-| `urgency` | The vendor's own priority (Ubuntu: negligible, low, medium, high, critical; Amazon: low, medium, important, critical), lower case; absent when the vendor did not rate it |
+| `urgency` | The vendor's own priority (Ubuntu: negligible, low, medium, high, critical; Amazon: low, medium, important, critical; Oracle: low, moderate, important, critical), lower case; absent when the vendor did not rate it |
 | `reasons[]` | Human-readable decision trail. "source package mapping is inferred from the binary name" means the evidence had no source package field, so the binary name was used; harmless when they are the same |
 | `evidence_ids[]` | Links back to evidence records |
 

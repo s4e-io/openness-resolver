@@ -30,7 +30,10 @@ func TestSupportMatrixNewDistributions(t *testing.T) {
 		{"opensuse-tumbleweed", "20261020", "", NotSupported, "20261020"},
 		{"sles", "15.6", "15-SP6", NotSupported, ""},
 		{"centos", "9", "9", NotSupported, ""},
-		{"ol", "9.4", "9.4", NotSupported, ""},
+		{"ol", "8.10", "8.10", Supported, "8"},
+		{"ol", "9.4", "9.4", Supported, "9"},
+		{"ol", "10.0", "10.0", Supported, "10"},
+		{"ol", "7.9", "7.9", NotSupported, ""},
 		{"amzn", "2018.03", "2018.03", NotSupported, ""},
 	}
 	for _, c := range cases {
@@ -52,10 +55,23 @@ func TestSupportMatrixNewDistributions(t *testing.T) {
 }
 
 func TestUnsupportedReasonsAreSpecific(t *testing.T) {
-	for id, want := range map[string]string{"ol": "ELSA", "centos": "CentOS", "sles": "module"} {
+	for id, want := range map[string]string{"centos": "CentOS", "sles": "module"} {
 		p := FromOS(osrec(id, "9", "9", "x86_64"), evidence.Kernel{})
 		if _, reason := p.Support(); !strings.Contains(reason, want) {
 			t.Errorf("%s: reason=%q, want mention of %q", id, reason, want)
+		}
+	}
+}
+
+// Oracle still publishes ELSA OVAL for Oracle Linux 6 and 7; those releases
+// are outside the matrix and the reason says the data exists.
+func TestOracleLinuxOutsideMatrix(t *testing.T) {
+	for _, v := range []string{"6.10", "7.9"} {
+		p := FromOS(osrec("ol", v, v, "x86_64"), evidence.Kernel{})
+		state, reason := p.Support()
+		if state != NotSupported || !strings.Contains(reason, "Oracle publishes security data for Oracle Linux "+v[:1]) ||
+			!strings.Contains(reason, "covered: 8, 9, 10") {
+			t.Errorf("ol %s: %s %q", v, state, reason)
 		}
 	}
 }

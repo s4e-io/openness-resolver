@@ -40,3 +40,9 @@ for eco in "Rocky Linux:8" "Rocky Linux:9" "Rocky Linux:10" "AlmaLinux:8" "AlmaL
 		python3 -I -c 'import json, sys; print(len(json.load(sys.stdin).get("vulns", [])))')
 	printf '  %-40s %s\n' "$eco" "$n"
 done
+
+echo "Oracle Linux (ELSA OVAL per major release; 200 = published)"
+for major in 6 7 8 9 10 11; do
+	printf '  ol%-3s elsa-oval=%s\n' "$major" \
+		"$(code "https://linux.oracle.com/security/oval/com.oracle.elsa-ol$major.xml.bz2")"
+done

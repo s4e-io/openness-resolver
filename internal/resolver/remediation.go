@@ -657,7 +657,7 @@ func upgradeHint(action, distribution, release string, bins []string) (string, [
 	}
 	var hint string
 	switch distribution {
-	case "rocky", "almalinux", "rhel":
+	case "rocky", "almalinux", "rhel", "oracle":
 		hint = "dnf upgrade " + strings.Join(safe, " ")
 	case "amazon":
 		if release == "2" {

@@ -28,6 +28,7 @@ var publisherHosts = map[string]string{
 	"secdb.alpinelinux.org":                      "Alpine secdb",
 	"cdn.amazonlinux.com":                        "Amazon Linux repositories (updateinfo)",
 	"alas.aws.amazon.com":                        "Amazon Linux security center (links in rules)",
+	"linux.oracle.com":                           "Oracle Linux ELSA OVAL and errata pages (links in rules)",
 	"api.msrc.microsoft.com":                     "Microsoft MSRC CVRF API",
 	"osv-vulnerabilities.storage.googleapis.com": "OSV data dumps (Rocky, AlmaLinux, Red Hat, openSUSE)",
 	"api.osv.dev":                                "OSV query API (PyPI)",

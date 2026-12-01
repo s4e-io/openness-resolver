@@ -9,15 +9,15 @@ vendors publish, and it decides, for every installed package and CVE, whether th
 vulnerable, fixed or not affected, and why.
 
 - **Works offline and on its own.** `feed sync` downloads the advisories straight from the
-  publishers (Canonical, Debian, Red Hat, Rocky, AlmaLinux, SUSE, Alpine, Amazon, Microsoft,
+  publishers (Canonical, Debian, Red Hat, Rocky, AlmaLinux, Oracle, SUSE, Alpine, Amazon, Microsoft,
   OSV), and the application and device mapper from a public GitHub release. No Openness or
   S4E account, API key or service is needed. `resolve` never touches the network.
 - **Deterministic.** Vendor rules, native version comparison (dpkg, rpm, apk, PEP 440,
   Windows builds) and explicit logic. No AI or machine learning at runtime.
 - **Explainable.** Every finding carries the vendor rule, the version comparison, the
   evidence ids and the reasons; `explain` prints them.
-- **Platforms.** Ubuntu, Debian, RHEL, Rocky Linux, AlmaLinux, openSUSE Leap, Amazon Linux,
-  Alpine, Windows (OS build via MSRC, installed applications),
+- **Platforms.** Ubuntu, Debian, RHEL, Rocky Linux, AlmaLinux, Oracle Linux, openSUSE Leap,
+  Amazon Linux, Alpine, Windows (OS build via MSRC, installed applications),
   PyPI packages and network devices (Cisco, Fortinet, Juniper, MikroTik, Palo Alto, Aruba,
   Ubiquiti; matched from SNMP data). Container images of these Linux distributions are
   evaluated with the same rules, keyed by the image's os-release.
@@ -194,7 +194,7 @@ openness-resolver feed sync --source app-mapper --data-dir data
 |---|---|---|
 | `--for <file>` | Sync the sources the asset in this `.openness` file needs: its host release, the release of every container image in it, `osv-pypi` when it lists PyPI packages, and `app-mapper` for Windows or applications. A network device file (`openness-device/1`) selects `app-mapper`. | `--for host.openness` |
 | `--source <id>` | Sync one source: a registry id (see `feed list`) or a release id built from the patterns in [Data sources](#data-sources). An unknown id is an error. | `--source alpine-secdb-v3.20` |
-| `--vendor <name>` | Sync every enabled source of one vendor: `almalinux`, `alpine`, `amazon`, `debian`, `microsoft`, `openness` (the `app-mapper` source), `opensuse`, `rhel`, `rocky`, `ubuntu`. Any other value is an error. | `--vendor debian` |
+| `--vendor <name>` | Sync every enabled source of one vendor: `almalinux`, `alpine`, `amazon`, `debian`, `microsoft`, `openness` (the `app-mapper` source), `opensuse`, `oracle`, `rhel`, `rocky`, `ubuntu`. Any other value is an error. | `--vendor debian` |
 | `--all` | Sync every enabled registry source (all vendors, every supported release). Default `false`. | `--all` |
 
 #### Data and sync
@@ -273,7 +273,7 @@ manual download) into the rule store, exactly as `feed sync` would. Every format
 Ubuntu OVAL (`.xml` or `.xml.bz2`), Alpine secdb (`main.json`, `community.json`; a file
 whose name starts with `community` goes to the `-community` source and keeps the other
 document's rules), Debian tracker JSON, vendor OSV `all.zip` or one OSV JSON document,
-Amazon `updateinfo.xml` or `.xml.gz`, one MSRC CVRF month JSON, and an application mapper
+Amazon `updateinfo.xml` or `.xml.gz`, one Oracle ELSA OVAL `.xml.bz2` or `.xml`, one MSRC CVRF month JSON, and an application mapper
 bundle (`--source app-mapper`, JSON or gzip), which is checked and stored as
 `<data-dir>/mapper/app-mapper.json.gz` like `feed sync` does.
 
@@ -414,7 +414,7 @@ openness-resolver compare-version --ecosystem dpkg --installed 1:8.9p1-3ubuntu0.
 
 | Flag | Description | Example |
 |---|---|---|
-| `--ecosystem <name>` | Required. `dpkg` (Debian, Ubuntu), `rpm` (RHEL family, SUSE, Amazon), `apk` (Alpine), `pep440` (Python), `winbuild` (Windows `build.ubr`). Any other value is an error. | `--ecosystem rpm` |
+| `--ecosystem <name>` | Required. `dpkg` (Debian, Ubuntu), `rpm` (RHEL family, Oracle Linux, SUSE, Amazon), `apk` (Alpine), `pep440` (Python), `winbuild` (Windows `build.ubr`). Any other value is an error. | `--ecosystem rpm` |
 | `--installed <version>` | Required. Installed version. The dpkg, rpm, apk and winbuild comparators reject a version they cannot parse. | `--installed 1:3.0.7-24.el9` |
 | `--fixed <version>` | Required. Fixed version. | `--fixed 1:3.0.7-27.el9` |
 
@@ -506,6 +506,7 @@ come from the asset (`--for`) or from `--source`.
 | SUSE (openSUSE) | `osv-opensuse` | `https://osv-vulnerabilities.storage.googleapis.com/openSUSE/all.zip` | OSV JSON (zip), openSUSE-SU and SUSE-SU | Leap 15.5, 15.6, 16.0 | Daily or more often (OSV export) | [CC BY 4.0](https://www.suse.com/support/security/csaf/) (SUSE security data) |
 | Alpine | `alpine-secdb-<branch>`, `alpine-secdb-<branch>-community` | `https://secdb.alpinelinux.org/<branch>/main.json`, `https://secdb.alpinelinux.org/<branch>/community.json` | secdb JSON | v3.14 to v3.24 (hosts and container images); any branch via `--for` | When packages get security fixes | No license stated by the publisher; [OSV.dev](https://google.github.io/osv.dev/data/) lists Alpine SecDB as CC BY-SA 4.0 |
 | Amazon | `amazon-updateinfo-2`, `amazon-updateinfo-2023` | `https://cdn.amazonlinux.com/2/core/latest/x86_64/mirror.list`, `https://cdn.amazonlinux.com/al2023/core/mirrors/latest/x86_64/mirror.list`, then the repository's `updateinfo.xml.gz` | yum updateinfo XML (ALAS) | Amazon Linux 2, 2023 | With each ALAS advisory | [AWS Site Terms](https://aws.amazon.com/terms/) |
+| Oracle | `oracle-elsa-8`, `oracle-elsa-9`, `oracle-elsa-10` | `https://linux.oracle.com/security/oval/com.oracle.elsa-ol<major>.xml.bz2` | OVAL XML (bz2), per ELSA | Oracle Linux 8, 9, 10 (UEK included) | Daily | [Oracle Linux security data](https://linux.oracle.com/security/); no license stated in the file |
 | Microsoft | `msrc-cvrf-<YYYY-Mon>` | `https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/<YYYY-Mon>` | CVRF JSON, one document per month | Windows 10, 11, Server 2008 to 2025; the last `--months` (default 24) | Monthly (Patch Tuesday), plus revisions | [Microsoft Terms of Use](https://www.microsoft.com/en-us/legal/terms-of-use) |
 | OSV (PyPI) | `osv-pypi` | `https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip` | OSV JSON (zip), one advisory per file, about 38 MB; rules in `normalized/pypi/pypi` | Every PyPI package; selected by `--for` when the evidence lists PyPI packages | Continuously (OSV export) | Per record; the PyPA advisory database and GitHub advisories are CC BY 4.0 ([OSV.dev data sources](https://google.github.io/osv.dev/data/)) |
 | S4E catalog plus NVD (application and device mapper) | `app-mapper` | `https://github.com/s4e-io/openness-app-mapper/releases/latest/download/app-mapper.json.gz` (and `SHA256SUMS` next to it) | `openness-app-mapper/1` JSON (gzip) | Third-party Windows applications and network devices | Daily | The catalog by S4E; the vulnerability data is derived from the NVD, under the NVD's terms. This product uses data from the NVD API but is not endorsed or certified by the NVD. |
@@ -515,6 +516,12 @@ The registry also lists `ubuntu-oval-usn-focal`, `ubuntu-oval-usn-noble` and
 `ubuntu-oval-cve-jammy` as disabled entries; `--for` and `--source` derive the right Ubuntu
 source from the codename. Ubuntu ESM rules (`esm-infra`, `esm-apps`) come from the same OVAL
 documents.
+
+Oracle Linux limits: a kernel patched in memory with Ksplice keeps its installed package
+version, so it is reported vulnerable until a fixed kernel package is installed and booted
+(Ksplice patches are not visible in the package database). Module stream fixes are kept on
+their own stream by version only; which stream is enabled is not collected. The Ksplice
+userspace (glibc, openssl) and FIPS builds are matched through their own epoch, 2 and 10.
 
 ## Keeping data current
 

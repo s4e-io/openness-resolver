@@ -51,6 +51,7 @@ var hostEvaluators = map[string]hostEvaluator{
 	"rhel":      {ecosystem: "rpm", method: MethodRPMPackage},
 	"opensuse":  {ecosystem: "rpm", method: MethodRPMPackage},
 	"amazon":    {ecosystem: "rpm", method: MethodRPMPackage},
+	"oracle":    {ecosystem: "rpm", method: MethodRPMPackage},
 	"alpine":    {ecosystem: "apk", method: MethodAlpineBranchPackage},
 }
 

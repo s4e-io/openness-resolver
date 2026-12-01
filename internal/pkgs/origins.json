@@ -19,5 +19,8 @@
   },
   "amazon": {
     "rpm_vendors": ["Amazon Linux", "Amazon.com"]
+  },
+  "oracle": {
+    "rpm_vendors": ["Oracle America"]
   }
 }

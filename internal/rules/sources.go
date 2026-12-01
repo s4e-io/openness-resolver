@@ -87,6 +87,20 @@ var releaseFeeds = map[string]releaseFeed{
 			return []releaseDocument{{url: "https://cdn.amazonlinux.com/" + path + "/x86_64/mirror.list"}}
 		},
 	},
+	"oracle": {
+		name:      "Oracle Linux ELSA OVAL",
+		ecosystem: "rpm",
+		format:    "oval-xml-bz2",
+		parser:    "oracle-elsa",
+		idPrefix:  "oracle-elsa-",
+		shape:     "major release (8, 9, 10)",
+		pattern:   regexp.MustCompile(`^(8|9|10)$`),
+		documents: func(release string) []releaseDocument {
+			// One document per major release lists every ELSA for all
+			// architectures; Oracle regenerates it daily.
+			return []releaseDocument{{url: "https://linux.oracle.com/security/oval/com.oracle.elsa-ol" + release + ".xml.bz2"}}
+		},
+	},
 }
 
 // AlpineBranches are the Alpine branches synced by `feed sync --vendor
@@ -96,6 +110,9 @@ var AlpineBranches = []string{"v3.14", "v3.15", "v3.16", "v3.17", "v3.18", "v3.1
 
 // AmazonReleases are the Amazon Linux releases with an updateinfo source.
 var AmazonReleases = []string{"2", "2023"}
+
+// OracleReleases are the Oracle Linux releases with an ELSA OVAL source.
+var OracleReleases = []string{"8", "9", "10"}
 
 // releaseRegistry expands release-derived feeds into registry entries.
 func releaseRegistry(vendor string, releases []string) []AdvisorySource {

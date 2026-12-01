@@ -12,7 +12,8 @@ why, in one of three forms (`internal/platform/platform.go`, `releaseOutsideMatr
 
 ## Current state
 
-Checked on 10 November 2026 against the publishers (`scripts/check-releases.sh`).
+Checked on 10 November 2026 against the publishers (`scripts/check-releases.sh`); Oracle
+Linux on 1 December 2026.
 
 | Distribution | Covered | Data published, not covered | No data published |
 |---|---|---|---|
@@ -24,9 +25,12 @@ Checked on 10 November 2026 against the publishers (`scripts/check-releases.sh`)
 | RHEL (OSV) | 8, 9 | 7 (ELS) | 10: not confirmed in OSV yet |
 | openSUSE Leap (OSV) | 15.5, 15.6, 16.0 | 15.4 (end of life) | |
 | Amazon Linux (updateinfo) | 2, 2023 | | AMI 2018.03 |
+| Oracle Linux (ELSA OVAL) | 8, 9, 10 | 6, 7 (end of Premier and Extended Support for most) | 5 and older |
 
 Ubuntu releases a vendor still supports: `https://changelogs.ubuntu.com/meta-release`
 (`Supported: 1`). Alpine branches and their end of life: `https://alpinelinux.org/releases.json`.
+Oracle Linux: `https://linux.oracle.com/security/oval/` lists one ELSA OVAL document per major
+release.
 
 ## Where the lists live
 
@@ -36,11 +40,13 @@ mirrored or the desktop does not offer it.
 | Repository | File | What |
 |---|---|---|
 | openness-resolver | `internal/platform/platform.go` | `productionSupportedReleases`, `ubuntuCodenames`, `vendorPublishedReleases`, `noVendorData` |
-| openness-resolver | `internal/rules/sources.go` | `AlpineBranches` |
+| openness-resolver | `internal/rules/sources.go` | `AlpineBranches`, `OracleReleases`, the release pattern of the `oracle` feed |
+| openness-resolver | `internal/feed/oracle/elsa.go` | `Releases` (the releases the ELSA parser accepts) |
 | openness-resolver | `README.md` | the Data sources table |
-| openness-backend | `internal/mirror/sources.go` | `UbuntuReleases`, `AlpineBranches` (the data mirror) |
+| openness-backend | `internal/mirror/sources.go` | `UbuntuReleases`, `AlpineBranches`, `OracleReleases` (the data mirror) |
 | openness-desktop | `internal/engine/feed.go` | `ubuntuReleases` |
 | openness-desktop | `cmd/checksgen/lifecycle.go` | the end-of-life dates of the host lifecycle check |
+| openness-desktop | `web/src/strings.ts` | `help.systems` (the Help page's supported systems) |
 
 RPM distributions (Rocky, AlmaLinux, RHEL, openSUSE) come from vendor-wide OSV exports:
 the mirror keeps the releases in `productionSupportedReleases`, so the resolver list is the
@@ -54,6 +60,7 @@ only one to change.
 - Debian: a new stable release (about every two years) and the end of LTS of the old one.
 - Rocky Linux, AlmaLinux, RHEL: a new major release.
 - openSUSE Leap, Amazon Linux: a new release.
+- Oracle Linux: a new major release (a new `com.oracle.elsa-ol<major>.xml.bz2`).
 - Any time a scan reports "publishes security data for ..., but this release is not
   covered yet".
 

@@ -252,7 +252,7 @@ func TestE2EUnsupportedRPMFamilies(t *testing.T) {
 	cases := []struct {
 		id, version, want string
 	}{
-		{"ol", "9.4", "Oracle"},
+		{"ol", "7.9", "Oracle Linux 7"},
 		{"centos", "9", "CentOS"},
 		{"amzn", "2018.03", "Amazon Linux AMI"},
 		{"sles", "15.6", "SLES"},

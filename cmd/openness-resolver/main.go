@@ -43,6 +43,7 @@ import (
 	"github.com/s4e-io/openness-resolver/internal/feed/appmapper"
 	"github.com/s4e-io/openness-resolver/internal/feed/debian"
 	"github.com/s4e-io/openness-resolver/internal/feed/msrc"
+	"github.com/s4e-io/openness-resolver/internal/feed/oracle"
 	"github.com/s4e-io/openness-resolver/internal/feed/osv"
 	"github.com/s4e-io/openness-resolver/internal/feed/osvdistro"
 	"github.com/s4e-io/openness-resolver/internal/feed/ubuntu"
@@ -148,7 +149,7 @@ func cmdFeed(args []string) error {
 	*months = 24
 	if selecting {
 		fs.StringVar(sourceID, "source", "", "advisory source id: a registry id (feed list) or a release id such as ubuntu-oval-usn-noble, alpine-secdb-v3.20, msrc-cvrf-2026-Oct")
-		fs.StringVar(vendor, "vendor", "", "every enabled source of one vendor (ubuntu|alpine|debian|rocky|almalinux|rhel|opensuse|amazon|microsoft)")
+		fs.StringVar(vendor, "vendor", "", "every enabled source of one vendor (ubuntu|alpine|debian|rocky|almalinux|rhel|opensuse|amazon|oracle|microsoft)")
 		fs.BoolVar(all, "all", false, "every enabled source")
 		fs.StringVar(forEvidence, "for", "", "the sources the asset in this .openness file (or openness-device/1 file) needs (host release, container image releases, app-mapper)")
 		fs.IntVar(months, "months", 24, "MSRC: number of monthly CVRF documents, newest first (vendor microsoft / Windows evidence)")
@@ -186,7 +187,7 @@ func cmdFeed(args []string) error {
 		if err := printDataAges(store, *dataDir, staleAfter.value()); err != nil {
 			return err
 		}
-		for _, v := range []string{"ubuntu", "alpine", "microsoft", "debian", "rocky", "almalinux", "rhel", "opensuse", "amazon"} {
+		for _, v := range []string{"ubuntu", "alpine", "microsoft", "debian", "rocky", "almalinux", "rhel", "opensuse", "amazon", "oracle"} {
 			snaps, _ := dl.Snapshots(v)
 			for _, s := range snaps {
 				fmt.Printf("snapshot %s\n", s)
@@ -539,6 +540,16 @@ func syncSource(src rules.AdvisorySource, dl *feed.Downloader, store *rules.Stor
 			return
 		}
 		printFeedMetrics(res.Metrics, meta)
+	case "oracle-elsa":
+		res, meta, err := oracle.Sync(src, dl, store, validateOnly)
+		if err != nil {
+			fmt.Printf("    FAILED: %v\n", err)
+			if *firstErr == nil {
+				*firstErr = err
+			}
+			return
+		}
+		printFeedMetrics(res.Metrics, meta)
 	case "msrc-cvrf":
 		res, meta, err := msrc.Sync(src, dl, store, validateOnly)
 		if err != nil {
@@ -853,6 +864,16 @@ func cmdRules(args []string) error {
 				return err
 			}
 			printFeedMetrics(res.Metrics, meta)
+		case "oracle-elsa":
+			meta.ParserVersion = oracle.ParserVersion
+			res, err := oracle.ParseFile(*file, oracle.ReleaseFromSourceID(src.ID), meta)
+			if err != nil {
+				return err
+			}
+			if err := store.SaveRules(oracle.Vendor, res.Release, res.Rules, meta); err != nil {
+				return err
+			}
+			printFeedMetrics(res.Metrics, meta)
 		case "msrc-cvrf":
 			meta.ParserVersion = msrc.ParserVersion
 			res, err := msrc.ParseFile(*file, meta)
@@ -906,6 +927,7 @@ func parserVersions() map[string]string {
 		"debian-tracker":    debian.ParserVersion,
 		"osv-distro":        osvdistro.ParserVersion,
 		"amazon-updateinfo": amazon.ParserVersion,
+		"oracle-elsa":       oracle.ParserVersion,
 		"msrc-cvrf":         msrc.ParserVersion,
 		"osv-pypi":          osv.ParserVersion,
 	}
@@ -1199,6 +1221,7 @@ func installCopy(src, dst string) error {
 var distributionRuleDirs = map[string]bool{
 	"ubuntu": true, "alpine": true, "debian": true, "rocky": true,
 	"almalinux": true, "rhel": true, "opensuse": true, "amazon": true,
+	"oracle": true,
 }
 
 // ruleFilesFor selects the rule files one asset needs: its host release and

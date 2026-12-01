@@ -192,6 +192,8 @@ func Registry() []AdvisorySource {
 	out = append(out, releaseRegistry("alpine", AlpineBranches)...)
 	// Amazon Linux: one core repository updateinfo per release.
 	out = append(out, releaseRegistry("amazon", AmazonReleases)...)
+	// Oracle Linux: one ELSA OVAL document per major release.
+	out = append(out, releaseRegistry("oracle", OracleReleases)...)
 	return append(out, []AdvisorySource{
 		// One document covers every Debian release; rules are stored per
 		// codename (bookworm, trixie).
