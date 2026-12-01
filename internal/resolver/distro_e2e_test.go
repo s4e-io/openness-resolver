@@ -8,6 +8,7 @@ import (
 
 	"github.com/s4e-io/openness-resolver/internal/evidence"
 	"github.com/s4e-io/openness-resolver/internal/feed/debian"
+	"github.com/s4e-io/openness-resolver/internal/feed/oracle"
 	"github.com/s4e-io/openness-resolver/internal/feed/osvdistro"
 	"github.com/s4e-io/openness-resolver/internal/findings"
 	"github.com/s4e-io/openness-resolver/internal/rules"
@@ -50,6 +51,12 @@ func fixtureRuleSet(t *testing.T) *rules.RuleSet {
 		res := osvdistro.ParseDocuments(docs, osvdistro.Distros[vendor], nil, rules.FeedSourceMetadata{RawObjectID: vendor + "/fixture"})
 		all = append(all, res.Rules...)
 	}
+	ol, err := oracle.ParseFile(filepath.Join(repoRoot, "internal/feed/oracle/testdata/com.oracle.elsa-ol9-excerpt.xml"),
+		"9", rules.FeedSourceMetadata{RawObjectID: "oracle/fixture"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	all = append(all, ol.Rules...)
 	rs := &rules.RuleSet{Rules: all}
 	rs.Reindex()
 	return rs
@@ -165,6 +172,40 @@ func TestE2EDebian11NotSupported(t *testing.T) {
 	}
 }
 
+func TestE2EOracleLinux9(t *testing.T) {
+	res := resolveEvidence(t, "oracle-linux-9")
+	expectSupported(t, res, "oracle/9", true)
+
+	f := expectState(t, res, "frr", "CVE-2026-119776", findings.StateVulnerable, "8.5.3-16.el9_9.1")
+	if f.DetectionMethod != MethodRPMPackage || len(f.AdvisoryIDs) != 1 || f.AdvisoryIDs[0] != "ELSA-2026-105062" {
+		t.Errorf("frr: method=%s advisories=%v", f.DetectionMethod, f.AdvisoryIDs)
+	}
+	// A noarch subpackage of the same advisory on an x86_64 host.
+	expectState(t, res, "frr-selinux", "CVE-2026-119776", findings.StateVulnerable, "8.5.3-16.el9_9.1")
+	expectState(t, res, "gzip", "CVE-2026-41991", findings.StateFixed, "1.12-2.el9_8")
+	// Module stream build, epoch 1.
+	expectState(t, res, "nginx", "CVE-2026-118899", findings.StateVulnerable, "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4")
+	// The running UEK 7 kernel: every kernel-uek subpackage through the source
+	// rule, the el9uek fix (not el8uek, not the UEK 8 one), and an ELBA CVE.
+	for _, pkg := range []string{"kernel-uek-core", "kernel-uek-modules"} {
+		expectState(t, res, pkg, "CVE-2026-99362", findings.StateVulnerable, "5.15.0-326.224.5.3.el9uek")
+		g := expectState(t, res, pkg, "CVE-2024-26886", findings.StateVulnerable, "5.15.0-323.211.3.3.el9uek")
+		if len(g.AdvisoryIDs) != 1 || g.AdvisoryIDs[0] != "ELBA-2026-500163" {
+			t.Errorf("%s: advisories=%v", pkg, g.AdvisoryIDs)
+		}
+	}
+	for _, f := range res.Findings {
+		// UEK 8 on disk is not the running kernel.
+		if f.BinaryPackage == "kernel-uek-core" && f.InstalledVersion != "5.15.0-300.161.3.el9uek" {
+			t.Errorf("idle kernel evaluated: %s %s", f.InstalledVersion, f.CVEID)
+		}
+		// The Ksplice userspace fix never applies to the standard openssl build.
+		if f.BinaryPackage == "openssl" && f.State == findings.StateVulnerable {
+			t.Errorf("standard openssl matched a Ksplice fix: %s", f.CVEID)
+		}
+	}
+}
+
 func TestE2ERocky9(t *testing.T) {
 	res := resolveEvidence(t, "rocky-9")
 	expectSupported(t, res, "rocky/9", true)
@@ -252,7 +293,7 @@ func TestE2EUnsupportedRPMFamilies(t *testing.T) {
 	cases := []struct {
 		id, version, want string
 	}{
-		{"ol", "7.9", "Oracle Linux 7"},
+		{"ol", "6.10", "Oracle Linux 6"},
 		{"centos", "9", "CentOS"},
 		{"amzn", "2018.03", "Amazon Linux AMI"},
 		{"sles", "15.6", "SLES"},

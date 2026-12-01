@@ -35,6 +35,7 @@ var nightlyCases = []struct {
 	{evidence: "debian-12-bookworm", release: "debian/bookworm"},
 	{evidence: "rocky-9", release: "rocky/9"},
 	{evidence: "amazon-linux-2023", release: "amazon/2023"},
+	{evidence: "oracle-linux-9", release: "oracle/9"},
 	{evidence: "alpine-3.20", release: "alpine/v3.20"},
 	{evidence: "opensuse-leap-15.6", release: "opensuse/15.6"},
 	// Two MSRC months: the current month may not be published yet (404 is skipped).

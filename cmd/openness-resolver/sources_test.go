@@ -21,6 +21,7 @@ func TestSourcesForEvidenceNewDistributions(t *testing.T) {
 		"almalinux-8":        "osv-almalinux",
 		"rhel-9":             "osv-rhel",
 		"opensuse-leap-15.6": "osv-opensuse",
+		"oracle-linux-9":     "oracle-elsa-9",
 	}
 	for name, want := range cases {
 		srcs, notes, err := sourcesForEvidence(filepath.Join("../../testdata/evidence/synthetic", name+".openness"), 24)

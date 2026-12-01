@@ -69,6 +69,11 @@ var goldenCases = []goldenCase{
 	{name: "almalinux-8", evidence: "almalinux-8", imports: []feedImport{
 		{source: "osv-almalinux", zipDir: "testdata/feeds/osv/almalinux"},
 	}},
+	// The real ELSA OVAL excerpt of the feed reader tests (UEK 7 and 8, Ksplice,
+	// module stream, ELBA): running UEK 7 checked, UEK 8 on disk skipped.
+	{name: "oracle-linux-9", evidence: "oracle-linux-9", imports: []feedImport{
+		{source: "oracle-elsa-9", file: "internal/feed/oracle/testdata/com.oracle.elsa-ol9-excerpt.xml"},
+	}},
 	{name: "opensuse-leap-15.6", evidence: "opensuse-leap-15.6", imports: []feedImport{
 		{source: "osv-opensuse", zipDir: "testdata/feeds/osv/opensuse"},
 	}},

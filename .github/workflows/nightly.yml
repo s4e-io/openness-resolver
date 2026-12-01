@@ -44,6 +44,7 @@ jobs:
           - debian-12-bookworm
           - rocky-9
           - amazon-linux-2023
+          - oracle-linux-9
           - alpine-3.20
           - opensuse-leap-15.6
           - windows-server-2022
