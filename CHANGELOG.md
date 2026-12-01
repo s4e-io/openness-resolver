@@ -9,7 +9,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Oracle Linux 8, 9 and 10**: new `oracle-elsa-<major>` sources read Oracle's ELSA OVAL (`https://linux.oracle.com/security/oval/com.oracle.elsa-ol<major>.xml.bz2`, regenerated daily). os-release `ID=ol` hosts and images are evaluated with `rpm_package_fixed_version`; remediation hints are `dnf upgrade`. UEK kernels are matched per kernel line (UEK 6, 7, 8); the Ksplice userspace and FIPS builds through their own epoch. Oracle Linux 6 and 7 report that Oracle publishes data that is not covered. `testedReleases` lists oracle 8 and 9, scanned from real `oraclelinux:8` and `oraclelinux:9` images.
+- **Oracle Linux 8, 9 and 10**: new `oracle-elsa-<major>` sources read Oracle's ELSA OVAL (`https://linux.oracle.com/security/oval/com.oracle.elsa-ol<major>.xml.bz2`, regenerated daily). os-release `ID=ol` hosts and images are evaluated with `rpm_package_fixed_version`; remediation hints are `dnf upgrade`. UEK kernels are matched per kernel line (UEK 6, 7, 8); the Ksplice userspace and FIPS builds through their own epoch. ELBA (bug fix) advisories that list CVEs are read like ELSAs, as `dnf updateinfo --security` does. Oracle Linux 6 and 7 report that Oracle publishes data that is not covered. `testedReleases` lists oracle 8, 9 and 10, scanned from real `oraclelinux:8`, `:9` and `:10` images; every vulnerable (package, CVE) pair matched `dnf updateinfo list --security --with-cve`.
 
 ## [0.11.0] - 2026-11-29
 

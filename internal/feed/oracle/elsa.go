@@ -298,14 +298,8 @@ func Parse(r io.Reader, release string, meta rules.FeedSourceMetadata) (*ParseRe
 			continue
 		}
 		elsa, elsaURL := advisoryID(*d)
-		if elsa == "" && bugfixAdvisory(*d) {
-			// ELBA (bug fix) and ELEA (enhancement) advisories sometimes
-			// list CVEs, but the security fix is published as an ELSA.
-			res.Metrics.Reject("non_security_advisory")
-			continue
-		}
 		if elsa == "" {
-			res.Metrics.Reject("definition_without_elsa_id")
+			res.Metrics.Reject("definition_without_advisory_id")
 			continue
 		}
 		cves := cveIDs(*d)
@@ -613,10 +607,15 @@ func splitEpoch(evr string) (string, string) {
 	return epoch, evr[i+1:]
 }
 
+// advisoryID returns the advisory id and page of a definition: an ELSA, or
+// an ELBA (bug fix) or ELEA (enhancement). Oracle lists CVEs on some ELBA
+// and ELEA advisories (UEK releases fix CVEs next to bugs) and dnf
+// updateinfo --security reports them, so they are read like an ELSA; one
+// without a CVE is rejected as advisory_without_cve.
 func advisoryID(d ovalDefinition) (string, string) {
 	for _, r := range d.Metadata.References {
-		if strings.EqualFold(r.Source, "elsa") && strings.HasPrefix(strings.TrimSpace(r.RefID), "ELSA-") {
-			id := strings.TrimSpace(r.RefID)
+		src, id := strings.ToLower(strings.TrimSpace(r.Source)), strings.TrimSpace(r.RefID)
+		if (src == "elsa" || src == "elba" || src == "elea") && strings.HasPrefix(id, strings.ToUpper(src)+"-") {
 			u := strings.TrimSpace(r.RefURL)
 			if !strings.HasPrefix(u, "https://linux.oracle.com/") {
 				u = "https://linux.oracle.com/errata/" + id + ".html"
@@ -657,15 +656,6 @@ func rawStatus(release, variant string) string {
 		return "fixed (ELSA OVAL ol" + release + ", " + variant + " build)"
 	}
 	return "fixed (ELSA OVAL ol" + release + ")"
-}
-
-func bugfixAdvisory(d ovalDefinition) bool {
-	for _, r := range d.Metadata.References {
-		if s := strings.ToLower(strings.TrimSpace(r.Source)); s == "elba" || s == "elea" {
-			return true
-		}
-	}
-	return false
 }
 
 func cveIDs(d ovalDefinition) []string {

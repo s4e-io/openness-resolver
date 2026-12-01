@@ -254,7 +254,7 @@ release + source_package + binary_package + CVE/advisory
 
 ### Oracle ELSA OVAL parser (`internal/feed/oracle`)
 
-1. One document per major release (`com.oracle.elsa-ol<major>.xml.bz2`); every definition is an ELSA, ELBA (bug fix) or ELEA (enhancement). Only ELSA definitions that name a CVE are kept; the rest are counted as rejections.
+1. One document per major release (`com.oracle.elsa-ol<major>.xml.bz2`); every definition is an ELSA, ELBA (bug fix) or ELEA (enhancement). Definitions that name a CVE are kept, ELBA and ELEA included: Oracle lists CVEs on some UEK bug fix releases and `dnf updateinfo --security` reports them. The rest are counted as rejections.
 2. Walk each definition's criteria. A package test (`rpminfo` `evr` `less than`) is kept only when the release test on its path (`oraclelinux-release` version `^<major>`) names the release being parsed: UEK advisories carry branches for several releases. The arch test on the path (`aarch64`, `x86_64`) becomes the rule's architecture; one arch-free rule when every architecture has the same fixed version.
 3. A version pattern next to the EVR (UEK `5.15.0`, module stream `^1\.20\.`) names the line the fix is for and becomes `introduced_version`, so UEK 6 (5.4.17) is not matched against the UEK 7 fix.
 4. Variant builds: a release pattern test (`openssl is ksplice-based`, `gnutls is fips patched`) marks the Ksplice userspace and FIPS builds. They use their own epoch (2 and 10), so their fixes get `introduced_version` `<epoch>:0`: a standard build is never compared with them. A variant whose epoch is not above the standard build's is left out.

@@ -19,7 +19,7 @@ import (
 //	ELSA-2026-500684   openssl Ksplice userspace build (release pattern "ksplice")
 //	ELSA-2026-500694   nginx module stream 1.24 (epoch 1, textfilecontent54 module test)
 //	ELSA-2026-61623-0  gzip
-//	ELBA-2026-500163   UEK bug fix that lists CVEs
+//	ELBA-2026-500163   UEK 7 bug fix release that lists CVEs (OL 8 and 9)
 const fixture = "testdata/com.oracle.elsa-ol9-excerpt.xml"
 
 func parse(t *testing.T, file, release string) *ParseResult {
@@ -129,7 +129,8 @@ func TestParseUEKKeepsReleaseAndKernelLine(t *testing.T) {
 
 // Ksplice userspace and FIPS builds carry their own epoch (2 and 10). Their
 // fixes start at that epoch, so a standard build is never compared with
-// them. ELBA bug fix advisories are skipped even when they list CVEs.
+// them. A bug fix advisory (ELBA) that lists CVEs is read like an ELSA: dnf
+// updateinfo --security reports it too.
 func TestParseVariantBuildsAndBugfix(t *testing.T) {
 	res := parse(t, fixture, "9")
 	for _, cve := range []string{"CVE-2026-35189", "CVE-2026-35191", "CVE-2026-42772"} {
@@ -139,13 +140,22 @@ func TestParseVariantBuildsAndBugfix(t *testing.T) {
 			t.Errorf("openssl %s: %+v", cve, r)
 		}
 	}
-	if res.Metrics.RejectionReasons["non_security_advisory"] != 1 {
+	if len(res.Metrics.RejectionReasons) != 0 {
 		t.Errorf("rejections=%v", res.Metrics.RejectionReasons)
 	}
+	elba := 0
 	for _, r := range res.Rules {
-		if strings.HasPrefix(r.AdvisoryIDs[0], "ELBA-") {
-			t.Errorf("bug fix advisory produced %s", r.RuleID)
+		if r.AdvisoryIDs[0] != "ELBA-2026-500163" {
+			continue
 		}
+		elba++
+		if r.SourcePackage != "kernel-uek" || r.IntroducedVersion != "5.15.0" || !strings.HasSuffix(r.FixedVersion, ".el9uek") ||
+			r.SourceURL != "https://linux.oracle.com/errata/ELBA-2026-500163.html" {
+			t.Errorf("ELBA rule: %+v", r)
+		}
+	}
+	if elba != 3 { // three CVEs kept in the excerpt
+		t.Errorf("ELBA rules: %d", elba)
 	}
 }
 
@@ -166,7 +176,7 @@ func TestParseCompressedAndPlainAgree(t *testing.T) {
 		t.Fatalf("plain %d rules, bz2 %d rules", len(plain.Rules), len(bz.Rules))
 	}
 	m := plain.Metrics
-	if m.RecordsDownloaded != 7 || m.RecordsNormalized != 6 || m.RulesGenerated != len(plain.Rules) {
+	if m.RecordsDownloaded != 7 || m.RecordsNormalized != 7 || m.RulesGenerated != len(plain.Rules) {
 		t.Errorf("metrics=%+v", m)
 	}
 }

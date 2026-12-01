@@ -138,9 +138,11 @@ var productionSupportedReleases = map[string][]string{
 //	opensuse 15.6         real opensuse/leap:15.6 image scanned as a host, also with
 //	                      older openssl-3 and libxml2 builds installed (linux/arm64)
 //	amazon 2, 2023        real amazonlinux:2 and amazonlinux:2023 images scanned as hosts (linux/arm64)
-//	oracle 8, 9           real oraclelinux:8 (8.10, fully updated) and oraclelinux:9 (9.9, with an
-//	                      old sudo installed) images scanned as hosts (linux/arm64); the
-//	                      vulnerable packages matched `dnf updateinfo list --security`
+//	oracle 8, 9, 10       real oraclelinux:8 (8.10), oraclelinux:9 (9.9) and oraclelinux:10 (10.3)
+//	                      images scanned as hosts (linux/arm64), fully updated and with old
+//	                      packages (curl, expat, glib2, libxml2, sudo, an old UEK 7 kernel);
+//	                      every (package, CVE) pair matched `dnf updateinfo list --security
+//	                      --with-cve`; an oraclelinux:8 container on a scanned host matched too
 var testedReleases = map[string][]string{
 	"ubuntu":    {"22.04"},
 	"windows":   {"windows_server_2022"},
@@ -150,7 +152,7 @@ var testedReleases = map[string][]string{
 	"almalinux": {"8"},
 	"opensuse":  {"15.6"},
 	"amazon":    {"2", "2023"},
-	"oracle":    {"8", "9"},
+	"oracle":    {"8", "9", "10"},
 }
 
 // unsupportedReasons explains, per distribution, why a recognized platform
