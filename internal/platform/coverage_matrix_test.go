@@ -33,7 +33,8 @@ func TestSupportMatrixNewDistributions(t *testing.T) {
 		{"ol", "8.10", "8.10", Supported, "8"},
 		{"ol", "9.4", "9.4", Supported, "9"},
 		{"ol", "10.0", "10.0", Supported, "10"},
-		{"ol", "7.9", "7.9", NotSupported, ""},
+		{"ol", "7.9", "7.9", Supported, "7"},
+		{"ol", "6.10", "6.10", NotSupported, ""},
 		{"amzn", "2018.03", "2018.03", NotSupported, ""},
 	}
 	for _, c := range cases {
@@ -63,14 +64,14 @@ func TestUnsupportedReasonsAreSpecific(t *testing.T) {
 	}
 }
 
-// Oracle still publishes ELSA OVAL for Oracle Linux 6 and 7; those releases
-// are outside the matrix and the reason says the data exists.
+// Oracle still publishes ELSA OVAL for Oracle Linux 6; it is outside the
+// matrix and the reason says the data exists.
 func TestOracleLinuxOutsideMatrix(t *testing.T) {
-	for _, v := range []string{"6.10", "7.9"} {
+	for _, v := range []string{"6.10"} {
 		p := FromOS(osrec("ol", v, v, "x86_64"), evidence.Kernel{})
 		state, reason := p.Support()
 		if state != NotSupported || !strings.Contains(reason, "Oracle publishes security data for Oracle Linux "+v[:1]) ||
-			!strings.Contains(reason, "covered: 8, 9, 10") {
+			!strings.Contains(reason, "covered: 7, 8, 9, 10") {
 			t.Errorf("ol %s: %s %q", v, state, reason)
 		}
 	}

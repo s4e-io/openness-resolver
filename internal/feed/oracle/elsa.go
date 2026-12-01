@@ -63,9 +63,9 @@ const ParserVersion = "oracle-elsa-oval/1.0.0"
 const Vendor = "oracle"
 
 // Releases are the Oracle Linux major releases with an ELSA OVAL source.
-// Oracle Linux 6 and 7 are out of Premier and Extended support for most
-// customers and are not wired.
-var Releases = []string{"8", "9", "10"}
+// Oracle Linux 7 is in Extended Support and still gets ELSAs (170 in 2026);
+// Oracle Linux 6 gets almost none any more and is not wired.
+var Releases = []string{"7", "8", "9", "10"}
 
 // releaseObject is the package the release and architecture tests read.
 const releaseObject = "oraclelinux-release"
@@ -88,6 +88,7 @@ type ovalDefinition struct {
 			CVEs []struct {
 				Text string `xml:",chardata"`
 			} `xml:"cve"`
+			CPEs []string `xml:"affected_cpe_list>cpe"`
 		} `xml:"advisory"`
 	} `xml:"metadata"`
 	Criteria ovalCriteria `xml:"criteria"`
@@ -206,7 +207,21 @@ func foldSourceFamilies(fixes []fix) []fix {
 		seen[f] = true
 		out = append(out, f)
 	}
-	return out
+	// A source rule for one architecture adds nothing next to the arch-free
+	// one with the same fix (kernel-uek64k exists on aarch64 only, while the
+	// rest of kernel-uek is published for both).
+	kept := out[:0]
+	for _, f := range out {
+		if f.src != "" && f.arch != "" {
+			free := f
+			free.arch = ""
+			if seen[free] {
+				continue
+			}
+		}
+		kept = append(kept, f)
+	}
+	return kept
 }
 
 // Parse reads an ELSA OVAL document (plain or bzip2) and returns the rules
@@ -424,6 +439,7 @@ func Parse(r io.Reader, release string, meta rules.FeedSourceMetadata) (*ParseRe
 			published = &t
 		}
 		title := strings.Join(strings.Fields(d.Metadata.Title), " ")
+		tier := supportTier(*d)
 		urgency := strings.ToLower(strings.TrimSpace(d.Metadata.Advisory.Severity))
 		for _, f := range fixes {
 			packagesSeen[f.pkg] = true
@@ -464,6 +480,7 @@ func Parse(r io.Reader, release string, meta rules.FeedSourceMetadata) (*ParseRe
 					AdvisoryIDs:       []string{elsa},
 					Urgency:           urgency,
 					VendorNotes:       title,
+					SupportTier:       tier,
 					SourcePriority:    1,
 					PublishedAt:       published,
 					SourceSnapshotID:  meta.RawObjectID,
@@ -557,8 +574,10 @@ func classifyTest(id string, tests map[string]rpminfoTest, objects map[string]st
 }
 
 // collapse merges per-architecture fixes of one package into one arch-free
-// fix when every architecture has the same fixed version, like the Amazon
-// reader does, and keeps per-arch fixes when they differ.
+// fix when both x86_64 and aarch64 are listed with the same fixed version,
+// and keeps per-arch fixes otherwise. An advisory published for one
+// architecture only (many Oracle Linux 7 Extended Support fixes are x86_64
+// only) must not reach hosts of the other.
 func collapse(fixes []fix) []fix {
 	type key struct{ pkg, introduced, variant string }
 	byKey := map[key]map[string]string{}
@@ -578,7 +597,9 @@ func collapse(fixes []fix) []fix {
 		for _, v := range byArch {
 			versions[v] = true
 		}
-		if len(versions) == 1 {
+		_, x64 := byArch["x86_64"]
+		_, a64 := byArch["aarch64"]
+		if len(versions) == 1 && (x64 && a64 || len(byArch) == 1 && byArch[""] != "") {
 			for v := range versions {
 				out = append(out, fix{pkg: k.pkg, fixed: v, introduced: k.introduced, variant: k.variant})
 			}
@@ -624,6 +645,18 @@ func advisoryID(d ovalDefinition) (string, string) {
 		}
 	}
 	return "", ""
+}
+
+// supportTier is "els" for an advisory published in an Extended Support
+// channel (cpe:/a:oracle:linux:7:9:latest_ELS): the fixed packages are on ULN
+// for Extended Support subscribers only, not in the public yum repositories.
+func supportTier(d ovalDefinition) string {
+	for _, c := range d.Metadata.Advisory.CPEs {
+		if strings.HasSuffix(strings.ToLower(strings.TrimSpace(c)), "_els") {
+			return "els"
+		}
+	}
+	return ""
 }
 
 // variantOf names the variant build a fixed version belongs to when no

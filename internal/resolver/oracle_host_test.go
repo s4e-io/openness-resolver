@@ -117,3 +117,27 @@ func TestOracleLinuxOlderUEKLineNotMatched(t *testing.T) {
 		}
 	}
 }
+
+// A fix Oracle published for x86_64 only applies to a noarch package on an
+// x86_64 host, and to nothing on an aarch64 host.
+func TestOracleLinuxSingleArchFixAndNoarch(t *testing.T) {
+	rule := rules.PackageVulnerabilityRule{
+		RuleID: "oracle:7:ELSA-2026-500496:CVE-2026-111943:ca-certificates:x86_64", Ecosystem: "rpm",
+		Vendor: "oracle", Distribution: "oracle", Release: "7", Architecture: "x86_64",
+		PackageName: "ca-certificates", Status: rules.StatusReleased, Comparator: "rpm",
+		FixedVersion: "2025.2.80_v9.0.304-71.0.2.el7_9", CVEID: "CVE-2026-111943",
+		AdvisoryIDs: []string{"ELSA-2026-500496"}, SourcePriority: 1,
+	}
+	pkg := []tf.PkgOpt{tf.WithPackageManager("rpm"), tf.WithSource("ca-certificates"), tf.WithArch("noarch")}
+	x64 := oracleHost("7.9", "5.4.17-2136.330.7.1.el7uek.x86_64").
+		SetOS(map[string]any{"architecture": "x86_64"}).
+		AddPackage("ca-certificates", "2024.2.69_v8.0.303-71.0.1.el7_9", pkg...)
+	if f := mustFinding(t, resolve(t, x64, rule), "ca-certificates", "CVE-2026-111943"); f.State != findings.StateVulnerable {
+		t.Errorf("x86_64 host: state=%s reasons=%v", f.State, f.Reasons)
+	}
+	a64 := oracleHost("7.9", "5.4.17-2136.330.7.1.el7uek.aarch64").
+		AddPackage("ca-certificates", "2024.2.69_v8.0.303-71.0.1.el7_9", pkg...)
+	if f := findFinding(t, resolve(t, a64, rule), "ca-certificates", "CVE-2026-111943"); f != nil && f.State == findings.StateVulnerable {
+		t.Errorf("aarch64 host matched an x86_64-only fix: %+v", f)
+	}
+}

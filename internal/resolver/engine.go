@@ -962,7 +962,7 @@ func EvaluateRule(p pkgs.InstalledPackage, plat platform.PlatformContext, r *rul
 			}
 		}
 	}
-	if r.Ecosystem != "pypi" && !platform.ArchitectureCompatible(p.Architecture, r.Architecture) {
+	if r.Ecosystem != "pypi" && !platform.ArchitectureCompatible(packageArch(p, plat), r.Architecture) {
 		// Architecture is not pre-filtered by the rule indexes, so this gate
 		// produces a visible not_applicable outcome instead of a silent drop.
 		ev.applicable = true
@@ -1017,6 +1017,10 @@ func EvaluateRule(p pkgs.InstalledPackage, plat platform.PlatformContext, r *rul
 				ev.fixAvail = findings.FixRequiresESM
 				ev.reasons = append(ev.reasons, fmt.Sprintf("fix is published in the %s pocket (Ubuntu Pro required)", r.SupportTier))
 			}
+			if r.SupportTier == "els" {
+				// The host is exposed either way; the fix comes from a paid channel.
+				ev.reasons = append(ev.reasons, "fix is published for Extended Support subscribers only (Oracle ULN Extended Support channel)")
+			}
 			ev.reasons = append(ev.reasons, fmt.Sprintf("installed %s < fixed %s (vendor status released)", installed, r.FixedVersion))
 		} else {
 			ev.state = findings.StateFixed
@@ -1060,10 +1064,22 @@ func comparableInstalledVersion(p pkgs.InstalledPackage, r *rules.PackageVulnera
 // package, CVE and fixed version) could collapse onto the wrong-arch rule
 // and read as not_applicable. When no rule matches, all are kept so the
 // mismatch stays visible.
-func preferCompatibleArch(p pkgs.InstalledPackage, ruleList []*rules.PackageVulnerabilityRule) []*rules.PackageVulnerabilityRule {
+// packageArch is the architecture a rule's architecture is compared with: the
+// package's own, or the host's for an architecture-independent package
+// (noarch, all). A vendor that publishes a fix for one machine architecture
+// (an Oracle ELSA for x86_64 only) means the hosts of that architecture, and
+// a noarch package installed there is one of them.
+func packageArch(p pkgs.InstalledPackage, plat platform.PlatformContext) string {
+	if platform.NormalizeArchitecture(p.Architecture) == "all" && plat.RawArchitecture != "" {
+		return plat.RawArchitecture
+	}
+	return p.Architecture
+}
+
+func preferCompatibleArch(p pkgs.InstalledPackage, plat platform.PlatformContext, ruleList []*rules.PackageVulnerabilityRule) []*rules.PackageVulnerabilityRule {
 	var compatible []*rules.PackageVulnerabilityRule
 	for _, r := range ruleList {
-		if r.Ecosystem == "pypi" || platform.ArchitectureCompatible(p.Architecture, r.Architecture) {
+		if r.Ecosystem == "pypi" || platform.ArchitectureCompatible(packageArch(p, plat), r.Architecture) {
 			compatible = append(compatible, r)
 		}
 	}
@@ -1111,7 +1127,7 @@ func (e *Engine) decideCVE(res *RunResult, p pkgs.InstalledPackage, vulnKey stri
 	// advisory id, rule id and source URL) must not depend on map order.
 	ruleList = append([]*rules.PackageVulnerabilityRule(nil), ruleList...)
 	sort.Slice(ruleList, func(i, j int) bool { return ruleList[i].RuleID < ruleList[j].RuleID })
-	ruleList = collapseSiblingRules(p, preferCompatibleArch(p, ruleList))
+	ruleList = collapseSiblingRules(p, preferCompatibleArch(p, plat, ruleList))
 	var evals []ruleEvaluation
 	for _, r := range ruleList {
 		ev := EvaluateRule(p, plat, r)

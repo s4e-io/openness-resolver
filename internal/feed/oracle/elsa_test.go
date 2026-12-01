@@ -182,8 +182,8 @@ func TestParseCompressedAndPlainAgree(t *testing.T) {
 }
 
 func TestParseRejectsUnknownRelease(t *testing.T) {
-	if _, err := ParseFile(fixture, "7", rules.FeedSourceMetadata{}); err == nil {
-		t.Fatal("release 7 accepted")
+	if _, err := ParseFile(fixture, "6", rules.FeedSourceMetadata{}); err == nil {
+		t.Fatal("release 6 accepted")
 	}
 	if _, err := Parse(strings.NewReader("<oval_definitions/>"), "9", rules.FeedSourceMetadata{}); err == nil {
 		t.Fatal("empty document accepted")
@@ -280,5 +280,23 @@ func TestParseVariantWithoutOwnEpoch(t *testing.T) {
 func TestSourceIDRelease(t *testing.T) {
 	if got := ReleaseFromSourceID("oracle-elsa-10"); got != "10" {
 		t.Errorf("got %q", got)
+	}
+}
+
+// An advisory published for x86_64 only keeps its architecture: it must not
+// reach aarch64 hosts.
+func TestParseSingleArchAdvisoryKeepsArch(t *testing.T) {
+	doc := synthetic(`<criteria operator="OR">
+<criteria operator="AND"><criterion test_ref="t:x64"/><criterion test_ref="t:p1"/></criteria>
+</criteria>`,
+		`<rpminfo_test id="t:p1"><object object_ref="o:p"/><state state_ref="s:p1"/></rpminfo_test>`,
+		`<rpminfo_object id="o:p"><name>ca-certificates</name></rpminfo_object>`,
+		`<rpminfo_state id="s:p1"><evr datatype="evr_string" operation="less than">0:2025.2.80_v9.0.304-71.0.2.el7_9</evr></rpminfo_state>`)
+	res, err := Parse(strings.NewReader(doc), "9", rules.FeedSourceMetadata{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Rules) != 1 || res.Rules[0].Architecture != "x86_64" {
+		t.Fatalf("rules=%+v", res.Rules)
 	}
 }

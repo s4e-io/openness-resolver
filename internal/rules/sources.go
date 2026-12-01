@@ -93,8 +93,8 @@ var releaseFeeds = map[string]releaseFeed{
 		format:    "oval-xml-bz2",
 		parser:    "oracle-elsa",
 		idPrefix:  "oracle-elsa-",
-		shape:     "major release (8, 9, 10)",
-		pattern:   regexp.MustCompile(`^(8|9|10)$`),
+		shape:     "major release (7, 8, 9, 10)",
+		pattern:   regexp.MustCompile(`^(7|8|9|10)$`),
 		documents: func(release string) []releaseDocument {
 			// One document per major release lists every ELSA for all
 			// architectures; Oracle regenerates it daily.
@@ -112,7 +112,7 @@ var AlpineBranches = []string{"v3.14", "v3.15", "v3.16", "v3.17", "v3.18", "v3.1
 var AmazonReleases = []string{"2", "2023"}
 
 // OracleReleases are the Oracle Linux releases with an ELSA OVAL source.
-var OracleReleases = []string{"8", "9", "10"}
+var OracleReleases = []string{"7", "8", "9", "10"}
 
 // releaseRegistry expands release-derived feeds into registry entries.
 func releaseRegistry(vendor string, releases []string) []AdvisorySource {

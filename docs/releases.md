@@ -25,7 +25,7 @@ Linux on 1 December 2026.
 | RHEL (OSV) | 8, 9 | 7 (ELS) | 10: not confirmed in OSV yet |
 | openSUSE Leap (OSV) | 15.5, 15.6, 16.0 | 15.4 (end of life) | |
 | Amazon Linux (updateinfo) | 2, 2023 | | AMI 2018.03 |
-| Oracle Linux (ELSA OVAL) | 8, 9, 10 | 6, 7 (end of Premier and Extended Support for most) | 5 and older |
+| Oracle Linux (ELSA OVAL) | 7 (Extended Support, fixes on ULN), 8, 9, 10 | 6 (almost no new advisories: 2 in 2026) | 5 and older |
 
 Ubuntu releases a vendor still supports: `https://changelogs.ubuntu.com/meta-release`
 (`Supported: 1`). Alpine branches and their end of life: `https://alpinelinux.org/releases.json`.

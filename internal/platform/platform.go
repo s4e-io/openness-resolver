@@ -117,7 +117,7 @@ var productionSupportedReleases = map[string][]string{
 	"rhel":      {"8", "9"},
 	"opensuse":  {"15.5", "15.6", "16.0"},
 	"amazon":    {"2", "2023"},
-	"oracle":    {"8", "9", "10"},
+	"oracle":    {"7", "8", "9", "10"},
 }
 
 // testedReleases lists the releases verified against real hosts: a real
@@ -138,11 +138,15 @@ var productionSupportedReleases = map[string][]string{
 //	opensuse 15.6         real opensuse/leap:15.6 image scanned as a host, also with
 //	                      older openssl-3 and libxml2 builds installed (linux/arm64)
 //	amazon 2, 2023        real amazonlinux:2 and amazonlinux:2023 images scanned as hosts (linux/arm64)
-//	oracle 8, 9, 10       real oraclelinux:8 (8.10), oraclelinux:9 (9.9) and oraclelinux:10 (10.3)
+//	oracle 7, 8, 9, 10    real oraclelinux:7 (7.9, also linux/amd64), oraclelinux:8 (8.10),
+//	                      oraclelinux:9 (9.9) and oraclelinux:10 (10.3)
 //	                      images scanned as hosts (linux/arm64), fully updated and with old
 //	                      packages (curl, expat, glib2, libxml2, sudo, an old UEK 7 kernel);
 //	                      every (package, CVE) pair matched `dnf updateinfo list --security
-//	                      --with-cve`; an oraclelinux:8 container on a scanned host matched too
+//	                      --with-cve` (`yum updateinfo list cves` on 7); an oraclelinux:8
+//	                      container on a scanned host matched too. On linux/amd64 the
+//	                      updated 7.9 image also has 67 findings yum does not list: all
+//	                      Extended Support fixes, which only ULN subscribers receive
 var testedReleases = map[string][]string{
 	"ubuntu":    {"22.04"},
 	"windows":   {"windows_server_2022"},
@@ -152,7 +156,7 @@ var testedReleases = map[string][]string{
 	"almalinux": {"8"},
 	"opensuse":  {"15.6"},
 	"amazon":    {"2", "2023"},
-	"oracle":    {"8", "9", "10"},
+	"oracle":    {"7", "8", "9", "10"},
 }
 
 // unsupportedReasons explains, per distribution, why a recognized platform
@@ -375,7 +379,7 @@ var vendorPublishedReleases = map[string]map[string]bool{
 	"alpine":   {"3.10": true, "3.11": true, "3.12": true, "3.13": true},
 	"rhel":     {"7": true},
 	"opensuse": {"15.4": true},
-	"oracle":   {"6": true, "7": true},
+	"oracle":   {"6": true},
 }
 
 // releaseKey is the part of a version that names a release: YY.MM for Ubuntu,
@@ -461,7 +465,7 @@ func (p PlatformContext) Tested() bool {
 //	windows                   MSRC product key, kept in Codename
 //	rocky, almalinux, rhel    major version (8, 9)
 //	amazon                    release (2, 2023)
-//	oracle                    major version (8, 9, 10)
+//	oracle                    major version (7, 8, 9, 10)
 //	opensuse                  Leap version (15.6)
 //
 // Rocky, AlmaLinux and RHEL keys look alike but rules are also keyed by

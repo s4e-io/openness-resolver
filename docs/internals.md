@@ -208,7 +208,7 @@ Feed sources:
 | Ubuntu USN OVAL | Canonical | dpkg | Host Ubuntu packages |
 | Alpine secdb | Alpine | apk | Alpine hosts (branch from `VERSION_ID`, 3.20.10 is `v3.20`) and container images |
 | Amazon Linux updateinfo | Amazon | rpm | Amazon Linux 2 and 2023 hosts (ALAS, core repository `updateinfo.xml.gz`) |
-| Oracle ELSA OVAL | Oracle | rpm | Oracle Linux 8, 9 and 10 hosts and images (`com.oracle.elsa-ol<major>.xml.bz2`) |
+| Oracle ELSA OVAL | Oracle | rpm | Oracle Linux 7, 8, 9 and 10 hosts and images (`com.oracle.elsa-ol<major>.xml.bz2`) |
 | OSV API | OSV.dev | pypi | PyPI Python packages |
 | MSRC CVRF | Microsoft | winbuild | Windows OS builds (monthly documents, `--months`, default 24) |
 
@@ -255,11 +255,12 @@ release + source_package + binary_package + CVE/advisory
 ### Oracle ELSA OVAL parser (`internal/feed/oracle`)
 
 1. One document per major release (`com.oracle.elsa-ol<major>.xml.bz2`); every definition is an ELSA, ELBA (bug fix) or ELEA (enhancement). Definitions that name a CVE are kept, ELBA and ELEA included: Oracle lists CVEs on some UEK bug fix releases and `dnf updateinfo --security` reports them. The rest are counted as rejections.
-2. Walk each definition's criteria. A package test (`rpminfo` `evr` `less than`) is kept only when the release test on its path (`oraclelinux-release` version `^<major>`) names the release being parsed: UEK advisories carry branches for several releases. The arch test on the path (`aarch64`, `x86_64`) becomes the rule's architecture; one arch-free rule when every architecture has the same fixed version.
+2. Walk each definition's criteria. A package test (`rpminfo` `evr` `less than`) is kept only when the release test on its path (`oraclelinux-release` version `^<major>`) names the release being parsed: UEK advisories carry branches for several releases. The arch test on the path (`aarch64`, `x86_64`) is the machine's architecture and becomes the rule's architecture; one arch-free rule when both x86_64 and aarch64 are listed with the same fixed version, a per-arch rule otherwise (an x86_64-only advisory never reaches aarch64). The engine compares a rule's architecture with the package's, and with the host's for a noarch package.
 3. A version pattern next to the EVR (UEK `5.15.0`, module stream `^1\.20\.`) names the line the fix is for and becomes `introduced_version`, so UEK 6 (5.4.17) is not matched against the UEK 7 fix.
 4. Variant builds: a release pattern test (`openssl is ksplice-based`, `gnutls is fips patched`) marks the Ksplice userspace and FIPS builds. They use their own epoch (2 and 10), so their fixes get `introduced_version` `<epoch>:0`: a standard build is never compared with them. A variant whose epoch is not above the standard build's is left out.
 5. Every `kernel-uek*` subpackage is built from the `kernel-uek` source RPM: their rules are folded into one source rule per CVE, matched through each installed package's source.
-6. The signing key and module-enabled tests are not evaluated. Remediation hints use `dnf upgrade`.
+6. An advisory whose affected CPE is an Extended Support channel (`cpe:/a:oracle:linux:7:9:latest_ELS`) gets `support_tier` `els`; findings from it say the fix is for Extended Support subscribers (ULN).
+7. The signing key and module-enabled tests are not evaluated. Remediation hints use `yum update` on Oracle Linux 7 and `dnf upgrade` on 8 and later.
 
 ### Alpine secdb parser (`internal/feed/alpine`)
 
