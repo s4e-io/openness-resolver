@@ -132,3 +132,25 @@ func TestCompareUncredentialedWarning(t *testing.T) {
 		t.Errorf("local-only set must be empty: %v", nr.CVESet(true))
 	}
 }
+
+// Nessus reports Oracle Linux package checks in their own family; they are
+// credentialed local checks like the Ubuntu and Debian ones.
+func TestParseNessusOracleLinuxLocalChecks(t *testing.T) {
+	doc := `<?xml version="1.0" ?>
+<NessusClientData_v2><Report name="ol8"><ReportHost name="192.0.2.30">
+<HostProperties><tag name="operating-system">Linux Kernel on Oracle Linux Server release 8.10</tag></HostProperties>
+<ReportItem pluginID="181234" pluginName="Oracle Linux 8 : expat (ELSA-2022-0951)" pluginFamily="Oracle Linux Local Security Checks" severity="3" port="0">
+<cve>CVE-2022-25235</cve><cve>CVE-2022-25236</cve>
+</ReportItem>
+</ReportHost></Report></NessusClientData_v2>`
+	nr, err := ParseNessus(strings.NewReader(doc), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !nr.LocalChecksPresent {
+		t.Fatal("Oracle Linux local checks not recognized")
+	}
+	if got := nr.CVESet(true); !containsStr(got, "CVE-2022-25235") || !containsStr(got, "CVE-2022-25236") {
+		t.Errorf("local CVE set=%v", got)
+	}
+}
