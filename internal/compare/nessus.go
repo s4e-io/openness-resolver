@@ -86,8 +86,9 @@ func severityToInt(risk string) int {
 // localCheckFamilies are Nessus plugin families that indicate credentialed,
 // package-level checks (the only class comparable to our OVAL-based rules).
 var localCheckFamilies = map[string]bool{
-	"Ubuntu Local Security Checks": true,
-	"Debian Local Security Checks": true,
+	"Ubuntu Local Security Checks":       true,
+	"Debian Local Security Checks":       true,
+	"Oracle Linux Local Security Checks": true,
 }
 
 // ParseNessusFile reads a .nessus report and returns the CVE view for the

@@ -659,6 +659,13 @@ func upgradeHint(action, distribution, release string, bins []string) (string, [
 	switch distribution {
 	case "rocky", "almalinux", "rhel":
 		hint = "dnf upgrade " + strings.Join(safe, " ")
+	case "oracle":
+		// Oracle Linux 7 ships yum only; 8 and later have dnf.
+		if release == "7" {
+			hint = "yum update " + strings.Join(safe, " ")
+		} else {
+			hint = "dnf upgrade " + strings.Join(safe, " ")
+		}
 	case "amazon":
 		if release == "2" {
 			hint = "yum update " + strings.Join(safe, " ")

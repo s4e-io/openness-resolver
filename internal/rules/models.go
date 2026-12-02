@@ -103,8 +103,10 @@ type PackageVulnerabilityRule struct {
 	CVEID             string   `json:"cve_id"`
 	AdvisoryIDs       []string `json:"advisory_ids,omitempty"`
 	Urgency           string   `json:"urgency,omitempty"`
-	SupportTier       string   `json:"support_tier,omitempty"`
-	VendorNotes       string   `json:"vendor_notes,omitempty"`
+	// SupportTier: Ubuntu "esm-infra", "esm-apps" (Ubuntu Pro); Oracle "els"
+	// (Extended Support channel). Empty for the standard channel.
+	SupportTier string `json:"support_tier,omitempty"`
+	VendorNotes string `json:"vendor_notes,omitempty"`
 	// SourcePriority is the precedence rank of the producing source
 	// (lower = more authoritative). Distribution vendor advisories are 1.
 	SourcePriority   int        `json:"source_priority"`
@@ -192,6 +194,8 @@ func Registry() []AdvisorySource {
 	out = append(out, releaseRegistry("alpine", AlpineBranches)...)
 	// Amazon Linux: one core repository updateinfo per release.
 	out = append(out, releaseRegistry("amazon", AmazonReleases)...)
+	// Oracle Linux: one ELSA OVAL document per major release.
+	out = append(out, releaseRegistry("oracle", OracleReleases)...)
 	return append(out, []AdvisorySource{
 		// One document covers every Debian release; rules are stored per
 		// codename (bookworm, trixie).

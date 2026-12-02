@@ -15,6 +15,7 @@ func TestRemediationHintFollowsDistribution(t *testing.T) {
 		"almalinux-8":        "dnf upgrade ",
 		"rhel-9":             "dnf upgrade ",
 		"opensuse-leap-15.6": "zypper update ",
+		"oracle-linux-9":     "dnf upgrade ",
 		"debian-12-bookworm": "apt-get install --only-upgrade ",
 	}
 	for name, prefix := range cases {

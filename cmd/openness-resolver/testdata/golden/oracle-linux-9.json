@@ -1,0 +1,953 @@
+{
+  "exit_code": 0,
+  "findings": [
+    {
+      "advisory_ids": [
+        "ELSA-2026-105062"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "frr",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "8.5.3-16.el9_9.1",
+        "installed": "8.5.3-16.el9_9",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-119776",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-0"
+      ],
+      "finding_id": "finding-2caef370dbcef401",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "8.5.3-16.el9_9.1",
+      "installed_version": "8.5.3-16.el9_9",
+      "reasons": [
+        "installed 8.5.3-16.el9_9 < fixed 8.5.3-16.el9_9.1 (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "8.5.3-16.el9_9.1",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-105062:CVE-2026-119776:frr",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-105062.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-105062:CVE-2026-119776:frr"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "frr",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-105062"
+      ],
+      "architecture": "noarch",
+      "asset_id": "asset-oracle9",
+      "binary_package": "frr-selinux",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "8.5.3-16.el9_9.1",
+        "installed": "8.5.3-16.el9_9",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-119776",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-1"
+      ],
+      "finding_id": "finding-2665a81c6cf8efea",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "8.5.3-16.el9_9.1",
+      "installed_version": "8.5.3-16.el9_9",
+      "reasons": [
+        "installed 8.5.3-16.el9_9 < fixed 8.5.3-16.el9_9.1 (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "8.5.3-16.el9_9.1",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-105062:CVE-2026-119776:frr-selinux",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-105062.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-105062:CVE-2026-119776:frr-selinux"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "frr",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-61623-0"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "gzip",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "1.12-2.el9_8",
+        "installed": "1.12-2.el9_8",
+        "result": false
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-41991",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-2"
+      ],
+      "finding_id": "finding-4b4bce56d0be7ba4",
+      "finding_type": "cve",
+      "fixed_version": "1.12-2.el9_8",
+      "installed_version": "1.12-2.el9_8",
+      "reasons": [
+        "installed 1.12-2.el9_8 >= fixed 1.12-2.el9_8"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "1.12-2.el9_8",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-61623-0:CVE-2026-41991:gzip",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-61623-0.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-61623-0:CVE-2026-41991:gzip"
+      ],
+      "scope": "host",
+      "source_package": "gzip",
+      "source_package_confidence": "direct",
+      "state": "fixed",
+      "urgency": "moderate",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-61623-0"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "gzip",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "1.12-2.el9_8",
+        "installed": "1.12-2.el9_8",
+        "result": false
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-41992",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-2"
+      ],
+      "finding_id": "finding-9a68ff23ce743561",
+      "finding_type": "cve",
+      "fixed_version": "1.12-2.el9_8",
+      "installed_version": "1.12-2.el9_8",
+      "reasons": [
+        "installed 1.12-2.el9_8 >= fixed 1.12-2.el9_8"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "1.12-2.el9_8",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-61623-0:CVE-2026-41992:gzip",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-61623-0.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-61623-0:CVE-2026-41992:gzip"
+      ],
+      "scope": "host",
+      "source_package": "gzip",
+      "source_package_confidence": "direct",
+      "state": "fixed",
+      "urgency": "moderate",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELBA-2026-500163"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-core",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-323.211.3.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2023-45896",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-5"
+      ],
+      "finding_id": "finding-c66b1d179f9f4aab",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-323.211.3.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-323.211.3.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-323.211.3.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELBA-2026-500163:CVE-2023-45896:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELBA-2026-500163.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELBA-2026-500163:CVE-2023-45896:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "n/a",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELBA-2026-500163"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-core",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-323.211.3.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2024-26886",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-5"
+      ],
+      "finding_id": "finding-52ff2fd7998f942a",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-323.211.3.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-323.211.3.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-323.211.3.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELBA-2026-500163:CVE-2024-26886:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELBA-2026-500163.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELBA-2026-500163:CVE-2024-26886:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "n/a",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELBA-2026-500163"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-core",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-323.211.3.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2024-27389",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-5"
+      ],
+      "finding_id": "finding-6195a49d16d0c6a3",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-323.211.3.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-323.211.3.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-323.211.3.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELBA-2026-500163:CVE-2024-27389:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELBA-2026-500163.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELBA-2026-500163:CVE-2024-27389:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "n/a",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-500698"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-core",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-326.224.5.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-99362",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-5"
+      ],
+      "finding_id": "finding-95df261de5d980a5",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-326.224.5.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-326.224.5.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-326.224.5.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-500698:CVE-2026-99362:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-500698.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-500698:CVE-2026-99362:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELBA-2026-500163"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-modules",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-323.211.3.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2023-45896",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-6"
+      ],
+      "finding_id": "finding-3cc5671f68affe4a",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-323.211.3.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-323.211.3.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-323.211.3.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELBA-2026-500163:CVE-2023-45896:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELBA-2026-500163.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELBA-2026-500163:CVE-2023-45896:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "n/a",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELBA-2026-500163"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-modules",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-323.211.3.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2024-26886",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-6"
+      ],
+      "finding_id": "finding-76490cdb38d949e8",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-323.211.3.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-323.211.3.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-323.211.3.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELBA-2026-500163:CVE-2024-26886:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELBA-2026-500163.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELBA-2026-500163:CVE-2024-26886:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "n/a",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELBA-2026-500163"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-modules",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-323.211.3.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2024-27389",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-6"
+      ],
+      "finding_id": "finding-4406cc1ab4ebf24a",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-323.211.3.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-323.211.3.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-323.211.3.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELBA-2026-500163:CVE-2024-27389:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELBA-2026-500163.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELBA-2026-500163:CVE-2024-27389:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "n/a",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-500698"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "kernel-uek-modules",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "5.15.0-326.224.5.3.el9uek",
+        "installed": "5.15.0-300.161.3.el9uek",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-99362",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-6"
+      ],
+      "finding_id": "finding-1133736e80426ce0",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "5.15.0-326.224.5.3.el9uek",
+      "installed_version": "5.15.0-300.161.3.el9uek",
+      "reasons": [
+        "installed 5.15.0-300.161.3.el9uek < fixed 5.15.0-326.224.5.3.el9uek (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "5.15.0-326.224.5.3.el9uek",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-500698:CVE-2026-99362:src:kernel-uek:5.15.0",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-500698.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-500698:CVE-2026-99362:src:kernel-uek:5.15.0"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-500694"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "nginx",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+        "installed": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-113425",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-3"
+      ],
+      "finding_id": "finding-f5db25555861afdf",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+      "installed_version": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+      "reasons": [
+        "installed 1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1 < fixed 1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4 (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-500694:CVE-2026-113425:nginx",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-500694.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-500694:CVE-2026-113425:nginx"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "nginx",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-500694"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "nginx",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+        "installed": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-118899",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-3"
+      ],
+      "finding_id": "finding-46b016651755892d",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+      "installed_version": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+      "reasons": [
+        "installed 1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1 < fixed 1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4 (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-500694:CVE-2026-118899:nginx",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-500694.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-500694:CVE-2026-118899:nginx"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "nginx",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    },
+    {
+      "advisory_ids": [
+        "ELSA-2026-500694"
+      ],
+      "architecture": "x86_64",
+      "asset_id": "asset-oracle9",
+      "binary_package": "nginx",
+      "comparison": {
+        "comparator": "rpm",
+        "expression": "installed < fixed",
+        "fixed": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+        "installed": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+        "result": true
+      },
+      "confidence": "high",
+      "cve_id": "CVE-2026-123007",
+      "detection_method": "rpm_package_fixed_version",
+      "distribution": "oracle",
+      "evidence_ids": [
+        "ev-packages-3"
+      ],
+      "finding_id": "finding-63748f10a6b8a3f3",
+      "finding_type": "cve",
+      "fix_availability": "available",
+      "fixed_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+      "installed_version": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+      "reasons": [
+        "installed 1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1 < fixed 1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4 (vendor status released)",
+        "package is installed but no matching process was observed running; state remains vulnerable"
+      ],
+      "release": "9",
+      "rule": {
+        "comparator": "rpm",
+        "fixed_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4",
+        "raw_status": "fixed (ELSA OVAL ol9)",
+        "release": "9",
+        "rule_id": "oracle:9:ELSA-2026-500694:CVE-2026-123007:nginx",
+        "source": "oracle",
+        "source_snapshot": "local:com.oracle.elsa-ol9-excerpt.xml",
+        "source_url": "https://linux.oracle.com/errata/ELSA-2026-500694.html",
+        "vendor_status": "released"
+      },
+      "rule_ids": [
+        "oracle:9:ELSA-2026-500694:CVE-2026-123007:nginx"
+      ],
+      "runtime_state": "not_observed_running",
+      "scope": "host",
+      "source_package": "nginx",
+      "source_package_confidence": "direct",
+      "state": "vulnerable",
+      "urgency": "important",
+      "vendor_status": "released"
+    }
+  ],
+  "notes": [
+    "evidence has no integrity.payload_hash; the file was not integrity checked (older collector)",
+    "1 installed kernel package(s) do not match the running kernel 5.15.0-300.161.3.el9uek.x86_64 and were not evaluated (old kernels on disk are not the running attack surface)"
+  ],
+  "platform_support": "supported",
+  "platform_tested": true,
+  "remediation_groups": [
+    {
+      "action": "upgrade_packages",
+      "advisory_ids": [
+        "ELBA-2026-500163",
+        "ELSA-2026-500698"
+      ],
+      "availability": "unknown",
+      "closes": {
+        "count": 8,
+        "cve_ids": [
+          "CVE-2023-45896",
+          "CVE-2024-26886",
+          "CVE-2024-27389",
+          "CVE-2026-99362"
+        ],
+        "finding_ids": [
+          "finding-1133736e80426ce0",
+          "finding-3cc5671f68affe4a",
+          "finding-4406cc1ab4ebf24a",
+          "finding-52ff2fd7998f942a",
+          "finding-6195a49d16d0c6a3",
+          "finding-76490cdb38d949e8",
+          "finding-95df261de5d980a5",
+          "finding-c66b1d179f9f4aab"
+        ]
+      },
+      "command_hint": "dnf upgrade kernel-uek-core kernel-uek-modules",
+      "coverage_note": null,
+      "group_id": "group-1b6b9b0ebf39654c",
+      "requires_entitlement": null,
+      "requires_reboot": false,
+      "requires_service_restart": [],
+      "scope": "host",
+      "source_package": "kernel-uek",
+      "targets": [
+        {
+          "architecture": "x86_64",
+          "installed_version": "5.15.0-300.161.3.el9uek",
+          "kind": "binary",
+          "name": "kernel-uek-core",
+          "target_version": "5.15.0-326.224.5.3.el9uek"
+        },
+        {
+          "architecture": "x86_64",
+          "installed_version": "5.15.0-300.161.3.el9uek",
+          "kind": "binary",
+          "name": "kernel-uek-modules",
+          "target_version": "5.15.0-326.224.5.3.el9uek"
+        }
+      ]
+    },
+    {
+      "action": "upgrade_packages",
+      "advisory_ids": [
+        "ELSA-2026-500694"
+      ],
+      "availability": "unknown",
+      "closes": {
+        "count": 3,
+        "cve_ids": [
+          "CVE-2026-113425",
+          "CVE-2026-118899",
+          "CVE-2026-123007"
+        ],
+        "finding_ids": [
+          "finding-46b016651755892d",
+          "finding-63748f10a6b8a3f3",
+          "finding-f5db25555861afdf"
+        ]
+      },
+      "command_hint": "dnf upgrade nginx",
+      "coverage_note": null,
+      "group_id": "group-0403bc5b2a29d25e",
+      "requires_entitlement": null,
+      "requires_reboot": false,
+      "requires_service_restart": [],
+      "scope": "host",
+      "source_package": "nginx",
+      "targets": [
+        {
+          "architecture": "x86_64",
+          "installed_version": "1:1.24.0-9.0.1.module+el9.9.0+91000+d8837f8d.1",
+          "kind": "binary",
+          "name": "nginx",
+          "target_version": "1:1.24.0-9.0.3.module+el9.9.0+91155+d8837f8d.4"
+        }
+      ]
+    },
+    {
+      "action": "upgrade_packages",
+      "advisory_ids": [
+        "ELSA-2026-105062"
+      ],
+      "availability": "unknown",
+      "closes": {
+        "count": 2,
+        "cve_ids": [
+          "CVE-2026-119776"
+        ],
+        "finding_ids": [
+          "finding-2665a81c6cf8efea",
+          "finding-2caef370dbcef401"
+        ]
+      },
+      "command_hint": "dnf upgrade frr frr-selinux",
+      "coverage_note": null,
+      "group_id": "group-6a6443d60b3435d5",
+      "requires_entitlement": null,
+      "requires_reboot": false,
+      "requires_service_restart": [],
+      "scope": "host",
+      "source_package": "frr",
+      "targets": [
+        {
+          "architecture": "x86_64",
+          "installed_version": "8.5.3-16.el9_9",
+          "kind": "binary",
+          "name": "frr",
+          "target_version": "8.5.3-16.el9_9.1"
+        },
+        {
+          "architecture": "noarch",
+          "installed_version": "8.5.3-16.el9_9",
+          "kind": "binary",
+          "name": "frr-selinux",
+          "target_version": "8.5.3-16.el9_9.1"
+        }
+      ]
+    }
+  ],
+  "rule_coverage": {
+    "asset_release": "oracle/9",
+    "loaded_releases": [
+      "oracle/9"
+    ],
+    "rules_for_asset": 16,
+    "sources": [
+      {
+        "age_days": "<age>",
+        "downloaded_at": "2026-10-30T00:00:00Z",
+        "parser": "oracle-elsa-oval/1.0.0",
+        "release": "oracle/9",
+        "sha256": "c23a46871eb97dedaca399cd3df991e3bbe8d20db4a16afb3e4feecc03c62145",
+        "source": "oracle-elsa-9",
+        "stale": false,
+        "url": "https://linux.oracle.com/security/oval/com.oracle.elsa-ol9.xml.bz2"
+      }
+    ],
+    "state": "covered"
+  },
+  "stderr": "",
+  "support_reason": null
+}

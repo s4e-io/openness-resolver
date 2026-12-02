@@ -104,6 +104,7 @@ var debianCodenames = map[string]string{
 //	rhel       OSV "Red Hat:enterprise_linux:<major>::<repo>" (Red Hat errata)
 //	opensuse   OSV "openSUSE:Leap <version>" (SUSE/openSUSE updates)
 //	amazon     Amazon Linux core repository updateinfo.xml (ALAS, per release)
+//	oracle     Oracle Linux ELSA OVAL (com.oracle.elsa-ol<major>.xml.bz2, per release)
 //
 // Whether a release was verified against a real host is a separate
 // question, answered by testedReleases.
@@ -116,6 +117,7 @@ var productionSupportedReleases = map[string][]string{
 	"rhel":      {"8", "9"},
 	"opensuse":  {"15.5", "15.6", "16.0"},
 	"amazon":    {"2", "2023"},
+	"oracle":    {"7", "8", "9", "10"},
 }
 
 // testedReleases lists the releases verified against real hosts: a real
@@ -136,6 +138,15 @@ var productionSupportedReleases = map[string][]string{
 //	opensuse 15.6         real opensuse/leap:15.6 image scanned as a host, also with
 //	                      older openssl-3 and libxml2 builds installed (linux/arm64)
 //	amazon 2, 2023        real amazonlinux:2 and amazonlinux:2023 images scanned as hosts (linux/arm64)
+//	oracle 7, 8, 9, 10    real oraclelinux:7 (7.9, also linux/amd64), oraclelinux:8 (8.10),
+//	                      oraclelinux:9 (9.9) and oraclelinux:10 (10.3)
+//	                      images scanned as hosts (linux/arm64), fully updated and with old
+//	                      packages (curl, expat, glib2, libxml2, sudo, an old UEK 7 kernel);
+//	                      every (package, CVE) pair matched `dnf updateinfo list --security
+//	                      --with-cve` (`yum updateinfo list cves` on 7); an oraclelinux:8
+//	                      container on a scanned host matched too. On linux/amd64 the
+//	                      updated 7.9 image also has 67 findings yum does not list: all
+//	                      Extended Support fixes, which only ULN subscribers receive
 var testedReleases = map[string][]string{
 	"ubuntu":    {"22.04"},
 	"windows":   {"windows_server_2022"},
@@ -145,6 +156,7 @@ var testedReleases = map[string][]string{
 	"almalinux": {"8"},
 	"opensuse":  {"15.6"},
 	"amazon":    {"2", "2023"},
+	"oracle":    {"7", "8", "9", "10"},
 }
 
 // unsupportedReasons explains, per distribution, why a recognized platform
@@ -152,8 +164,6 @@ var testedReleases = map[string][]string{
 var unsupportedReasons = map[string]string{
 	"centos": "CentOS (Stream) publishes no machine-readable security advisory feed; " +
 		"Red Hat, Rocky and AlmaLinux advisories use different release strings and are not applied to it",
-	"oracle": "Oracle Linux ELSA (OVAL) advisories have no parser yet; " +
-		"Red Hat, Rocky and AlmaLinux advisories are not applied to it",
 	"sles": "SLES advisories in OSV are split per module and LTSS product; " +
 		"selecting them needs module subscription evidence the collector does not emit yet",
 	"fedora": "no Fedora advisory source is wired yet",
@@ -351,21 +361,25 @@ var (
 	distroNames = map[string]string{
 		"ubuntu": "Ubuntu", "debian": "Debian", "alpine": "Alpine", "rocky": "Rocky Linux",
 		"almalinux": "AlmaLinux", "rhel": "RHEL", "opensuse": "openSUSE Leap", "amazon": "Amazon Linux",
+		"oracle": "Oracle Linux",
 	}
 	distroVendors = map[string]string{
 		"ubuntu": "Canonical", "debian": "Debian", "alpine": "Alpine", "rocky": "Rocky Linux",
 		"almalinux": "AlmaLinux", "rhel": "Red Hat", "opensuse": "SUSE", "amazon": "Amazon",
+		"oracle": "Oracle",
 	}
 )
 
 // vendorPublishedReleases are releases outside the matrix whose vendor still
 // publishes security data in the format this resolver reads for the
-// distribution (checked November 2026: Canonical USN OVAL, Alpine secdb, OSV).
+// distribution (checked November 2026: Canonical USN OVAL, Alpine secdb, OSV;
+// December 2026: Oracle ELSA OVAL).
 var vendorPublishedReleases = map[string]map[string]bool{
 	"ubuntu":   {"14.04": true, "16.04": true, "18.04": true, "24.10": true, "25.04": true, "25.10": true},
 	"alpine":   {"3.10": true, "3.11": true, "3.12": true, "3.13": true},
 	"rhel":     {"7": true},
 	"opensuse": {"15.4": true},
+	"oracle":   {"6": true},
 }
 
 // releaseKey is the part of a version that names a release: YY.MM for Ubuntu,
@@ -451,13 +465,14 @@ func (p PlatformContext) Tested() bool {
 //	windows                   MSRC product key, kept in Codename
 //	rocky, almalinux, rhel    major version (8, 9)
 //	amazon                    release (2, 2023)
+//	oracle                    major version (7, 8, 9, 10)
 //	opensuse                  Leap version (15.6)
 //
 // Rocky, AlmaLinux and RHEL keys look alike but rules are also keyed by
 // distribution, so a RHEL host never matches Rocky or AlmaLinux rules.
 func (p PlatformContext) RuleRelease() string {
 	switch p.DistributionID {
-	case "rocky", "almalinux", "rhel", "amazon":
+	case "rocky", "almalinux", "rhel", "amazon", "oracle":
 		return majorVersion(p.DistributionVersion)
 	case "alpine":
 		if alpineBranchRe.MatchString(p.Codename) {

@@ -7,6 +7,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Oracle Linux 7, 8, 9 and 10**: new `oracle-elsa-<major>` sources read Oracle's ELSA OVAL (`https://linux.oracle.com/security/oval/com.oracle.elsa-ol<major>.xml.bz2`, regenerated daily). os-release `ID=ol` hosts and images are evaluated with `rpm_package_fixed_version`; remediation hints are `yum update` (7) and `dnf upgrade` (8 and later). UEK kernels are matched per kernel line (UEK 6, 7, 8); the Ksplice userspace and FIPS builds through their own epoch. ELBA (bug fix) advisories that list CVEs are read like ELSAs, as `dnf updateinfo --security` does. An advisory published for one architecture only applies to hosts of that architecture, and Oracle Linux 7 Extended Support advisories carry `support_tier` `els`. Oracle Linux 6 reports that Oracle publishes data that is not covered. `testedReleases` lists oracle 7, 8, 9 and 10, scanned from real `oraclelinux:7`, `:8`, `:9` and `:10` images; every vulnerable (package, CVE) pair matched `yum`/`dnf updateinfo`.
+- A noarch package is compared with an architecture-specific rule through the host's architecture (it used to read as an architecture mismatch).
+
 ## [0.11.0] - 2026-11-29
 
 ### Added

@@ -307,7 +307,7 @@ func TestMissingSourceEvidence(t *testing.T) {
 // findings, reason preserved.
 func TestUnsupportedDistribution(t *testing.T) {
 	doc := tf.NewUbuntuJammyARM64().SetOS(map[string]any{
-		"distribution_id": "ol", "version_id": "9.4", "distribution_version": "9.4",
+		"distribution_id": "centos", "version_id": "9", "distribution_version": "9",
 	}).AddPackage("libssl3", "3.0.2-0ubuntu1.15", tf.WithSource("openssl"))
 	res := resolve(t, doc, tf.UbuntuRule("CVE-1", "jammy", "openssl", "libssl3", rules.StatusReleased, "3.0.2-0ubuntu1.16"))
 	if res.PlatformSupport != "not_supported" {
