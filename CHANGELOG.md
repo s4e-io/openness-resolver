@@ -7,11 +7,17 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-10
+
+### Fixed
+
+- The MSRC parser version is back to `msrc-cvrf/1.0.0`, so the rules format id is the same as in 0.12.0. The .NET Framework rules of 0.13.0 are additive (ecosystem `netfx`, which older resolvers never select), so rule archives built with them stay usable by desktops that bundle an older resolver; with the 0.13.0 format id those desktops fell back to importing every source themselves.
+
 ## [0.13.0] - 2026-12-10
 
 ### Added
 
-- **.NET Framework on Windows**: the MSRC parser (`msrc-cvrf/1.1.0`) turns .NET Framework products (`Microsoft .NET Framework 3.5 AND 4.8 on Windows Server 2022`) into one rule per framework line (`netfx35`, `netfx4`, comparator `netfx`) under the OS product key. With collector `os_inventory` 1.3.0 evidence (`dotnet_framework`), the installed 4.x product is taken from the `Release` value and the rules of the MSRC products that name it are compared with the highest framework file version (`msrc_netfx_file_version`). One `install_update` card per KB (target kind `os_component`) closes the .NET findings. Hosts without the evidence are unchanged. The new parser version changes the rules format id.
+- **.NET Framework on Windows**: the MSRC parser (`msrc-cvrf/1.1.0`) turns .NET Framework products (`Microsoft .NET Framework 3.5 AND 4.8 on Windows Server 2022`) into one rule per framework line (`netfx35`, `netfx4`, comparator `netfx`) under the OS product key. With collector `os_inventory` 1.3.0 evidence (`dotnet_framework`), the installed 4.x product is taken from the `Release` value and the rules of the MSRC products that name it are compared with the highest framework file version (`msrc_netfx_file_version`). One `install_update` card per KB (target kind `os_component`) closes the .NET findings. Hosts without the evidence are unchanged.
 
 ## [0.12.0] - 2026-12-03
 

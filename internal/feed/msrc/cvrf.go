@@ -23,8 +23,13 @@ import (
 	"github.com/s4e-io/openness-resolver/internal/version/winbuild"
 )
 
-// ParserVersion is recorded in feed metadata for traceability.
-const ParserVersion = "msrc-cvrf/1.1.0"
+// ParserVersion is recorded in feed metadata for traceability, and it is part
+// of the rules format id (rules.Format). The .NET Framework rules (netfx.go)
+// were added without a bump: they use their own ecosystem ("netfx"), which
+// resolvers before 0.13 never select, so rule files with them stay readable
+// by older desktops and the data mirror keeps serving them one archive
+// format. Bump this only when existing rules change shape or meaning.
+const ParserVersion = "msrc-cvrf/1.0.0"
 
 // Vendor and distribution identity used on every rule.
 const (
