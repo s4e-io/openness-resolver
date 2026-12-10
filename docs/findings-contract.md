@@ -79,7 +79,7 @@ install, so they are on no card and only listed in `findings[]`.
 | Field | Meaning |
 |---|---|
 | `group_id`, `scope`, `action` | `upgrade_packages`, `install_kernel`, `restart_service`, `reboot`, `requires_entitlement`, `vulnerable_runtime`, `install_update` (Windows cumulative update) |
-| `targets[]` | `name`, `architecture`, `installed_version`, `target_version`, `kind` (`binary` / `unit` / `os_build`) |
+| `targets[]` | `name`, `architecture`, `installed_version`, `target_version`, `kind` (`binary` / `unit` / `os_build` / `os_component`) |
 | `source_package`, `advisory_ids[]` | What the card is about |
 | `closes` | `finding_ids[]`, `cve_ids[]`, `count` |
 | `requires_reboot`, `requires_service_restart[]`, `requires_entitlement` | Follow-up conditions; entitlement is `ubuntu_pro` or null |

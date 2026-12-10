@@ -414,7 +414,7 @@ openness-resolver compare-version --ecosystem dpkg --installed 1:8.9p1-3ubuntu0.
 
 | Flag | Description | Example |
 |---|---|---|
-| `--ecosystem <name>` | Required. `dpkg` (Debian, Ubuntu), `rpm` (RHEL family, Oracle Linux, SUSE, Amazon), `apk` (Alpine), `pep440` (Python), `winbuild` (Windows `build.ubr`). Any other value is an error. | `--ecosystem rpm` |
+| `--ecosystem <name>` | Required. `dpkg` (Debian, Ubuntu), `rpm` (RHEL family, Oracle Linux, SUSE, Amazon), `apk` (Alpine), `pep440` (Python), `winbuild` (Windows `build.ubr`), `netfx` (.NET Framework file version). Any other value is an error. | `--ecosystem rpm` |
 | `--installed <version>` | Required. Installed version. The dpkg, rpm, apk and winbuild comparators reject a version they cannot parse. | `--installed 1:3.0.7-24.el9` |
 | `--fixed <version>` | Required. Fixed version. | `--fixed 1:3.0.7-27.el9` |
 

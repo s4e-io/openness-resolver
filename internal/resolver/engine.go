@@ -346,6 +346,7 @@ func (e *Engine) Resolve(lr *evidence.LoadResult) (*RunResult, error) {
 		}
 	} else if support == platform.Supported && res.Platform.DistributionID == "windows" {
 		e.resolveWindowsOS(res)
+		e.resolveWindowsNetFx(res, doc.OperatingSystem.DotNetFramework)
 	} else if ev, ok := hostEvaluators[res.Platform.DistributionID]; ok && support == platform.Supported {
 		if res.Platform.RuleRelease() == "" {
 			res.Notes = append(res.Notes, res.Platform.DistributionID+" release could not be determined; host package rules cannot be selected")

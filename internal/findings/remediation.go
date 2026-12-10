@@ -31,6 +31,9 @@ const (
 	TargetKindUnit   = "unit"
 	// TargetKindOSBuild targets the operating system build (<build>.<ubr>).
 	TargetKindOSBuild = "os_build"
+	// TargetKindOSComponent targets a Windows component serviced by its own
+	// update (the .NET Framework lines netfx4 and netfx35).
+	TargetKindOSComponent = "os_component"
 	// TargetKindApplication targets an installed application (Add/Remove Programs entry).
 	TargetKindApplication = "application"
 	// TargetKindDevice targets the operating system of a network device.
