@@ -156,6 +156,10 @@ func netfxRules(base rules.PackageVulnerabilityRule, kb string, products []netfx
 			if !ok {
 				continue
 			}
+			if pkg == NetFx4Package && !fixedFitsFamilies(fixed, NetFxFamilies(p.Source)) {
+				skipped["netfx_fixed_other_product"]++
+				continue
+			}
 			r := base
 			r.RuleID = "msrc:" + base.CVEID + ":" + p.ID + ":KB" + kb + ":" + pkg
 			r.Ecosystem = netfx.Ecosystem
@@ -171,4 +175,35 @@ func netfxRules(base rules.PackageVulnerabilityRule, kb string, products []netfx
 		}
 	}
 	return out
+}
+
+// fixedFitsFamilies reports whether a 4.x fixed version belongs to one of the
+// 4.x products a rule is for. 4.8 files are 4.8.<3000..8999>, 4.8.1 files are
+// 4.8.<9000 and up>, and the 4.6.2 to 4.7.2 products are serviced with 4.6.x
+// or 4.7.x files. MSRC sometimes lists a fix of the other product: the
+// January 2024 document gives "Microsoft .NET Framework 3.5 AND 4.8" the 4.8.1
+// file version 4.8.09214.01, which would report every patched 4.8 host as
+// vulnerable. Such a part is skipped, not guessed.
+func fixedFitsFamilies(fixed string, families []string) bool {
+	v, err := netfx.Parse(fixed)
+	if err != nil || v[0] != 4 {
+		return false
+	}
+	for _, f := range families {
+		switch f {
+		case "4.8.1":
+			if v[1] == 8 && v[2] >= 9000 {
+				return true
+			}
+		case "4.8":
+			if v[1] == 8 && v[2] < 9000 {
+				return true
+			}
+		default:
+			if v[1] == 6 || v[1] == 7 {
+				return true
+			}
+		}
+	}
+	return false
 }

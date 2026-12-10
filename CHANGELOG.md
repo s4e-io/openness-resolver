@@ -7,6 +7,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.2] - 2026-12-10
+
+### Fixed
+
+- .NET Framework: a 4.x fixed version that belongs to another 4.x product is skipped (`netfx_fixed_other_product`). MSRC's January 2024 document gives the 4.8 product the 4.8.1 file version 4.8.09214.01 for CVE-2024-29059, which reported every patched 4.8 host as vulnerable and named the wrong KB on the update card. Malformed fixed builds (`4.8.1.09321.01`, two 4.x versions joined by a lowercase `and`) stay skipped. Rules format id unchanged.
+
 ## [0.13.1] - 2026-12-10
 
 ### Fixed

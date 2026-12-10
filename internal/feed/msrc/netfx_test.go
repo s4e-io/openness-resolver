@@ -111,3 +111,24 @@ func TestNetFxFixedParts(t *testing.T) {
 		}
 	}
 }
+
+func TestFixedFitsFamilies(t *testing.T) {
+	cases := []struct {
+		fixed string
+		fams  []string
+		want  bool
+	}{
+		{"4.8.4813.0", []string{"4.8"}, true},
+		{"4.8.09214.01", []string{"4.8"}, false},
+		{"4.8.9366.0", []string{"4.8.1"}, true},
+		{"4.8.4813.0", []string{"4.8.1"}, false},
+		{"4.7.4152.0", []string{"4.6.2", "4.7", "4.7.1", "4.7.2"}, true},
+		{"4.8.4813.0", []string{"4.7.2"}, false},
+		{"2.0.50727.9192", []string{"4.8"}, false},
+	}
+	for _, c := range cases {
+		if got := fixedFitsFamilies(c.fixed, c.fams); got != c.want {
+			t.Errorf("fixedFitsFamilies(%s, %v) = %v want %v", c.fixed, c.fams, got, c.want)
+		}
+	}
+}
