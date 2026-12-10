@@ -3,8 +3,9 @@
 // normalized winbuild rules.
 //
 // Only "Vendor Fix" remediations (Type 2) that carry a FixedBuild are turned
-// into rules, and only for operating-system products whose CPE starts with
-// cpe:2.3:o:microsoft:windows. Everything else (Office, .NET, Edge, ...) is
+// into rules, for operating-system products whose CPE starts with
+// cpe:2.3:o:microsoft:windows and for the .NET Framework products installed
+// on them (netfx.go). Everything else (Office, .NET Core, Edge, ...) is
 // counted as skipped, never guessed.
 package msrc
 
@@ -23,7 +24,7 @@ import (
 )
 
 // ParserVersion is recorded in feed metadata for traceability.
-const ParserVersion = "msrc-cvrf/1.0.0"
+const ParserVersion = "msrc-cvrf/1.1.0"
 
 // Vendor and distribution identity used on every rule.
 const (
@@ -123,7 +124,10 @@ func Parse(r io.Reader, meta rules.FeedSourceMetadata) (*ParseResult, error) {
 
 	products := map[string]product{}
 	keys := map[string]bool{}
+	names := map[string]string{}
+	osByName := map[string]string{}
 	for _, p := range doc.ProductTree.FullProductName {
+		names[p.ProductID] = p.Value
 		key, arch, ok := windowsProductFromCPE(p.CPE)
 		if !ok {
 			continue
@@ -131,7 +135,9 @@ func Parse(r io.Reader, meta rules.FeedSourceMetadata) (*ParseResult, error) {
 		key = fixupProductKey(key, p.Value)
 		products[p.ProductID] = product{ID: p.ProductID, Key: key, Arch: arch, Name: p.Value, ServerCore: strings.Contains(p.Value, "Server Core")}
 		keys[key] = true
+		osByName[osNameKey(p.Value)] = key
 	}
+	netfxByID := netfxProducts(names, osByName, res.Skipped)
 	for k := range keys {
 		res.Products = append(res.Products, k)
 	}
@@ -168,12 +174,42 @@ func Parse(r io.Reader, meta rules.FeedSourceMetadata) (*ParseResult, error) {
 			// Product filter first so skip counters describe Windows OS
 			// remediations only (Office/.NET/Azure Linux carry other formats).
 			var osProducts []product
+			var netfxProds []netfxProduct
 			for _, pid := range rem.ProductID {
 				if p, ok := products[pid]; ok {
 					osProducts = append(osProducts, p)
+				} else if p, ok := netfxByID[pid]; ok {
+					netfxProds = append(netfxProds, p)
 				} else {
 					res.Skipped["non_windows_os_product"]++
 				}
+			}
+			if len(netfxProds) > 0 {
+				base := rules.PackageVulnerabilityRule{
+					Vendor:           Vendor,
+					Distribution:     Distribution,
+					Status:           rules.StatusReleased,
+					RawStatus:        rem.SubType,
+					CVEID:            cve,
+					VendorNotes:      v.Title.Value,
+					SourcePriority:   1,
+					PublishedAt:      relDate,
+					UpdatedAt:        published,
+					SourceSnapshotID: meta.RawObjectID,
+					RawObjectID:      meta.RawObjectID,
+					SourceURL:        rem.URL,
+					RestartRequired:  strings.EqualFold(rem.RestartRequired.Value, "yes"),
+				}
+				kb := strings.TrimSpace(rem.Description.Value)
+				if kb != "" {
+					base.AdvisoryIDs = []string{"KB" + kb}
+				}
+				if s := strings.TrimSpace(rem.Supercedence); s != "" {
+					base.Supersedes = []string{"KB" + s}
+				}
+				nr := netfxRules(base, kb, netfxProds, rem.FixedBuild, severity, res.Skipped)
+				res.Rules = append(res.Rules, nr...)
+				res.Metrics.RulesGenerated += len(nr)
 			}
 			if len(osProducts) == 0 {
 				continue

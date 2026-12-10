@@ -58,6 +58,7 @@ import (
 	// Register native comparators.
 	_ "github.com/s4e-io/openness-resolver/internal/version/apk"
 	_ "github.com/s4e-io/openness-resolver/internal/version/dpkg"
+	_ "github.com/s4e-io/openness-resolver/internal/version/netfx"
 	_ "github.com/s4e-io/openness-resolver/internal/version/pep440"
 	_ "github.com/s4e-io/openness-resolver/internal/version/rpm"
 	_ "github.com/s4e-io/openness-resolver/internal/version/winbuild"
@@ -111,7 +112,7 @@ commands:
   rules format                      which processed rules this build reads (JSON: format, id, parsers)
   resolve --input <file.openness>|--device <device.json> [--output findings.json] [--data-dir data] [--states s1,s2] [--preflight] [--mapper <file>] [--advisories <file>] [--app-unverified] [--app-guess=false]
   explain --finding-id <id> [--findings findings.json]
-  compare-version --ecosystem dpkg|apk|rpm|pep440|winbuild --installed <v> --fixed <v>
+  compare-version --ecosystem dpkg|apk|rpm|pep440|winbuild|netfx --installed <v> --fixed <v>
   mapper probes [--mapper <file>]   files the collector should check (collect --file-probes), as JSON
   compare-nessus --nessus <report.nessus> --findings findings.json [--host <ip>] [--local-only] [--json out.json] [--show N]
   version

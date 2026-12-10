@@ -59,6 +59,7 @@ func (e *Engine) attachRemediation(res *RunResult, pkgIndex *pkgs.Index, runtime
 	if card := e.windowsUpdateCard(res); card != nil {
 		groups = append(groups, *card)
 	}
+	groups = append(groups, e.netfxUpdateCards(res)...)
 	if rebootRequired {
 		groups = append(groups, rebootCard(res.AssetID))
 	}
@@ -98,7 +99,7 @@ func groupHostUpgrades(res *RunResult, pkgIndex *pkgs.Index, runtimeIdx *runtime
 	bySource := map[string]*sourceRollup{}
 	var order []string
 	for _, f := range res.Findings {
-		if f.State != findings.StateVulnerable || f.Scope != pkgs.ScopeHost || f.DetectionMethod == MethodMSRCFixedBuild {
+		if f.State != findings.StateVulnerable || f.Scope != pkgs.ScopeHost || isMSRCFinding(f) {
 			// Windows OS findings get their own cumulative-update card.
 			continue
 		}
@@ -317,7 +318,7 @@ func restartCards(res *RunResult, pkgIndex *pkgs.Index, runtimeIdx *runtime.Runt
 	// are not given a second card.
 	covered := map[string]bool{}
 	for _, f := range res.Findings {
-		if f.State != findings.StateVulnerable || f.Scope != pkgs.ScopeHost || f.DetectionMethod == MethodMSRCFixedBuild {
+		if f.State != findings.StateVulnerable || f.Scope != pkgs.ScopeHost || isMSRCFinding(f) {
 			// Windows OS findings get their own cumulative-update card.
 			continue
 		}

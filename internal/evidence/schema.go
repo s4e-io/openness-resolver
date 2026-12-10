@@ -90,6 +90,24 @@ type OperatingSystem struct {
 	OSBuild          string     `json:"os_build"`
 	ProductType      FlexString `json:"product_type"`
 	InstallationType string     `json:"installation_type"`
+
+	// DotNetFramework is .NET Framework servicing evidence (collector
+	// os_inventory 1.3.0+, Windows only); nil when not collected.
+	DotNetFramework *DotNetFramework `json:"dotnet_framework,omitempty"`
+}
+
+// DotNetFramework carries the installed .NET Framework lines. Version is the
+// highest file version among the framework DLLs, which MSRC fixed versions
+// are compared with.
+type DotNetFramework struct {
+	V4 *struct {
+		Release FlexString `json:"release"`
+		Version string     `json:"version"`
+	} `json:"v4,omitempty"`
+	V35 *struct {
+		Installed bool   `json:"installed"`
+		Version   string `json:"version"`
+	} `json:"v35,omitempty"`
 }
 
 // FlexString accepts a JSON string or number and keeps it as text.
