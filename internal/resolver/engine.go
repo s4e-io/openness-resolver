@@ -192,7 +192,7 @@ type RunResult struct {
 	RemediationGroups    []findings.RemediationGroup    `json:"remediation_groups"`
 	Reconciliation       findings.OutputReconciliation  `json:"reconciliation"`
 	// SoftwareInventory passes collector catalog detections through with the
-	// resolver's stance (no product feed yet). Empty list, never null.
+	// resolver's stance (software.go). Empty list, never null.
 	SoftwareInventory []SoftwareInstanceResult `json:"software_inventory"`
 	// Unknowns lists what was seen but not judged. Empty list, never null.
 	Unknowns []Unknown `json:"unknowns"`
@@ -389,7 +389,9 @@ func (e *Engine) Resolve(lr *evidence.LoadResult) (*RunResult, error) {
 		sortFindings(res.Findings)
 		sortRemediationGroups(res.RemediationGroups)
 	}
-	res.SoftwareInventory = buildSoftwareInventory(lr.SoftwareInventoryRecords(), pkgIndex, res.Platform.DistributionID, res.PackageOrigins != nil)
+	e.resolveSoftware(res, lr.SoftwareInventoryRecords(), pkgIndex, res.PackageOrigins != nil)
+	sortFindings(res.Findings)
+	sortRemediationGroups(res.RemediationGroups)
 	res.Unknowns = append(buildUnknowns(res), res.invalidPackages...)
 	reconcileOutput(res)
 	res.Metrics.ResolverDurationMS = time.Since(start).Milliseconds()

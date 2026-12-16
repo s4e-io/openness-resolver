@@ -482,7 +482,7 @@ Top-level fields:
 | `rule_coverage` | Whether this asset's releases were actually evaluated |
 | `remediation_groups[]` | Action cards. No score. See below |
 | `reconciliation` | Proves metrics = serialized + deduplicated, and that host vulnerable findings sit in exactly one card |
-| `software_inventory[]` | Collector catalog detections (schema 1.5.0+) passed through with `resolution.status`: `no_rules_for_product` or `version_unreadable`. No verdict until a product feed exists. A detection of software the distribution packages (openssl on Ubuntu) also shows up here; its CVEs are already judged through the dpkg package findings |
+| `software_inventory[]` | Collector catalog detections (schema 1.5.0+) with `resolution.status`. A `software` entry of the application mapper (matched by `product_key` or `cpe_prefix`) compares the version with NVD ranges and Openness advisories; findings and `update_application` cards join the host's. Software the distribution packages (openssl on Ubuntu) is `covered_by_package`: its CVEs are judged through the package findings. Statuses: [docs/findings-contract.md](findings-contract.md) |
 | `unknowns[]` | Everything seen but not judged: unsupported platform, missing rule coverage, findings in `unknown` / `conflicting_evidence` / `potentially_vulnerable`, software without rules, comparator errors. A consumer renders this list instead of inferring "not evaluated" from absence |
 | `metrics` | Counts (packages, rules, findings by state) |
 | `notes[]` | Warnings and informational messages |

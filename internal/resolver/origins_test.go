@@ -172,8 +172,8 @@ func TestSoftwareOwnerDecidesCoverage(t *testing.T) {
 		{resolver.SoftwareNoRules, "owned by third-party package vendor-suite (origin Docker)"},
 		{resolver.SoftwareNoRules, "whose origin could not be established"},
 		{resolver.SoftwareNoRules, "no installed package owns this install"},
-		{resolver.SoftwareNoRules, "no vendor feed is wired"},
-		{resolver.SoftwareNoRules, "no vendor feed is wired"},
+		{resolver.SoftwareNoRules, "no application mapper was loaded"},
+		{resolver.SoftwareNoRules, "the collector did not report which package owns this install"},
 		{resolver.SoftwareNoRules, "not in the package inventory"},
 	}
 	for i, w := range want {

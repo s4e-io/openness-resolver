@@ -105,7 +105,13 @@ func Summary(res *resolver.RunResult, w io.Writer) {
 	fmt.Fprintf(w, "  unknown:                     %d\n", m.FindingsUnknown)
 	fmt.Fprintf(w, "  conflicting evidence:        %d\n", m.FindingsConflicting)
 	fmt.Fprintf(w, "  vulnerable runtime:          %d\n", m.FindingsVulnerableRuntime)
-	fmt.Fprintf(w, "\nsoftware inventory:          %d instances (no product feed yet; see software_inventory[])\n", len(res.SoftwareInventory))
+	evaluated := 0
+	for _, s := range res.SoftwareInventory {
+		if s.CatalogEntry != "" {
+			evaluated++
+		}
+	}
+	fmt.Fprintf(w, "\nsoftware inventory:          %d instances, %d matched a software entry (see software_inventory[])\n", len(res.SoftwareInventory), evaluated)
 	fmt.Fprintf(w, "unknowns:                    %d (see unknowns[])\n", len(res.Unknowns))
 	fmt.Fprintf(w, "\nremediation groups:          %d (closes %d)\n",
 		res.Reconciliation.RemediationGroups, res.Reconciliation.RemediationCloses)

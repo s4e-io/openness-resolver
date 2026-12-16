@@ -456,6 +456,9 @@ type SoftwareInstanceValue struct {
 	// come from collector schema 1.7.0+; both empty on older evidence.
 	OwnerPackage       *OwnerPackage `json:"owner_package"`
 	OwnerPackageStatus string        `json:"owner_package_status"`
+	// Role is the catalog role marker the install matched (collector schema
+	// 1.8.0+): "grid_infrastructure" for an Oracle Grid Infrastructure home.
+	Role string `json:"role"`
 }
 
 // VersionHit is one value a collector reader found and where.

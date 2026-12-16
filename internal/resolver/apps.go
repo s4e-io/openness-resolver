@@ -73,6 +73,8 @@ func (e *Engine) resolveApplications(res *RunResult, recs []evidence.Record) {
 func mapperFinding(f appvuln.Finding, assetID, scope, distribution, arch string) findings.Finding {
 	method, confidence := MethodNVDCPERange, "high"
 	switch {
+	case f.State == findings.StatePotentiallyVulnerable && !f.Guess:
+		confidence = "low"
 	case f.Guess:
 		method, confidence = MethodNVDCPEGuess, "low"
 	case !f.Verified:

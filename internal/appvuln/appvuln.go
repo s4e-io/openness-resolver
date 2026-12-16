@@ -30,9 +30,10 @@ type Product struct {
 	ID string `json:"id"`
 	// Name is how findings and update cards name it.
 	Name string `json:"name"`
-	// Kind is "application" (the default when empty) or "device", a network device matched
-	// against SNMP data (device.go). Entries of any other kind are ignored, so an older
-	// build can read a newer catalog.
+	// Kind is "application" (the default when empty), "device", a network device matched
+	// against SNMP data (device.go), or "software", server software found by the
+	// collector's software_inventory catalog (software.go). Entries of any other kind are
+	// ignored, so an older build can read a newer catalog.
 	Kind string `json:"kind,omitempty"`
 	// Match selects Add/Remove Programs entries: Name (and Publisher, when set) are
 	// case-insensitive regular expressions on the product name and the publisher; an entry
@@ -219,6 +220,10 @@ func (d *Data) compile() error {
 			}
 		case p.isApp():
 			if err := p.compileApp(); err != nil {
+				return err
+			}
+		case p.isSoftware():
+			if err := p.compileSoftware(); err != nil {
 				return err
 			}
 		default:
@@ -485,21 +490,44 @@ var sevRank = map[string]int{"critical": 4, "high": 3, "medium": 2, "low": 1}
 // vulns adds the findings of entry p at version ver, and its update card, for scope
 // ("host" for an application, "network_device" for a device).
 func (d *Data) vulns(p *Product, ver, scope string, out *[]Finding, cards *[]Remediation) {
+	d.vulnsGap(p, ver, scope, false, out, cards)
+}
+
+// vulnsGap is vulns for a version that may hold only the base release (gap): a software
+// entry then reports the CVEs of the version's release line as possibly affected. The
+// update card lists only the vulnerable findings.
+func (d *Data) vulnsGap(p *Product, ver, scope string, gap bool, out *[]Finding, cards *[]Remediation) {
 	prefix, what := "app:", "application"
-	if p.isDevice() {
+	switch {
+	case p.isDevice():
 		prefix, what = "device:", "device"
+	case p.isSoftware():
+		prefix, what = "software:", "software"
 	}
-	var cves []string
+	var cves, ids []string
 	worst, fixed := "", ""
 	seen := map[string]bool{} // a CVE filed under two of the product's CPEs is one finding
 	for _, cpe := range p.CPE {
 		for _, v := range d.DB.Products[cpe] {
+			if seen[v.CVE] {
+				continue
+			}
 			rs := v.Ranges
 			if p.SameBranch {
 				rs = onBranch(ver, rs)
 			}
-			fix, hit := affected(ver, rs, p.ExactUpTo)
-			if !hit || seen[v.CVE] {
+			var fix, why string
+			var hit, older bool
+			if !gap {
+				fix, hit = affected(ver, rs, p.ExactUpTo)
+			}
+			state := "vulnerable"
+			if !hit && p.isSoftware() {
+				if why, older = p.possible(ver, v.Ranges, gap); why != "" {
+					hit, state, fix = true, statePossible, ""
+				}
+			}
+			if !hit {
 				continue
 			}
 			seen[v.CVE] = true
@@ -508,10 +536,13 @@ func (d *Data) vulns(p *Product, ver, scope string, out *[]Finding, cards *[]Rem
 				sev = "unknown"
 			}
 			f := Finding{
-				FindingID: prefix + p.ID + ":" + ver + ":" + v.CVE, Scope: scope, State: "vulnerable", Severity: sev,
+				FindingID: prefix + p.ID + ":" + ver + ":" + v.CVE, Scope: scope, State: state, Severity: sev,
 				CVEID: v.CVE, AdvisoryIDs: []string{}, BinaryPackage: p.Name, SourcePackage: p.ID,
-				InstalledVersion: ver, FixedVersion: fix, CPE: cpe, Verified: p.Verified,
+				InstalledVersion: ver, FixedVersion: fix, CPE: cpe, Verified: p.Verified, olderLine: older,
 				Reasons: []string{fmt.Sprintf("%s %s is in an affected range of NVD cpe %s", p.Name, ver, cpe)},
+			}
+			if why != "" {
+				f.Reasons = []string{fmt.Sprintf("%s %s may be affected by this CVE of NVD cpe %s: %s", p.Name, ver, cpe, why)}
 			}
 			if v.CVSS > 0 {
 				score := v.CVSS
@@ -521,7 +552,11 @@ func (d *Data) vulns(p *Product, ver, scope string, out *[]Finding, cards *[]Rem
 				f.Reasons = append(f.Reasons, what+" matched to the CPE automatically, not reviewed yet")
 			}
 			*out = append(*out, f)
+			if state != "vulnerable" {
+				continue
+			}
 			cves = append(cves, v.CVE)
+			ids = append(ids, f.FindingID)
 			if sevRank[sev] > sevRank[worst] {
 				worst = sev
 			}
@@ -530,7 +565,7 @@ func (d *Data) vulns(p *Product, ver, scope string, out *[]Finding, cards *[]Rem
 			}
 		}
 	}
-	if p.isApp() {
+	if p.isApp() || p.isSoftware() {
 		// A CVE the NVD lists for any of the product's CPEs is the NVD's: its ranges decide,
 		// for every version, and the advisory steps back.
 		for _, cpe := range p.CPE {
@@ -538,8 +573,9 @@ func (d *Data) vulns(p *Product, ver, scope string, out *[]Finding, cards *[]Rem
 				seen[v.CVE] = true
 			}
 		}
-		acves, aworst, afixed := d.advisoryVulns(p, ver, scope, seen, out)
+		acves, aids, aworst, afixed := d.advisoryVulns(p, ver, scope, gap, seen, out)
 		cves = append(cves, acves...)
+		ids = append(ids, aids...)
 		if sevRank[aworst] > sevRank[worst] {
 			worst = aworst
 		}
@@ -549,10 +585,6 @@ func (d *Data) vulns(p *Product, ver, scope string, out *[]Finding, cards *[]Rem
 	}
 	if len(cves) == 0 {
 		return
-	}
-	ids := make([]string, 0, len(cves))
-	for _, f := range (*out)[len(*out)-len(cves):] {
-		ids = append(ids, f.FindingID)
 	}
 	sort.Strings(ids)
 	sort.Strings(cves)
@@ -641,8 +673,29 @@ func sameLine(a, b string) bool {
 
 var splitVer = regexp.MustCompile(`[0-9]+|[A-Za-z]+`)
 
+// preReleaseWords are letter parts that make a version earlier than the release.
+var preReleaseWords = map[string]bool{"alpha": true, "beta": true, "rc": true, "pre": true, "preview": true, "dev": true, "snapshot": true}
+
+// postRelease says whether letter part i of a version is a post-release suffix: not a
+// pre-release word, and not "a" or "b" followed by a number (3.12.0a1 is an alpha).
+func postRelease(parts []string, i int) bool {
+	w := strings.ToLower(parts[i])
+	if preReleaseWords[w] {
+		return false
+	}
+	if (w == "a" || w == "b") && i+1 < len(parts) {
+		if _, err := strconv.ParseUint(parts[i+1], 10, 64); err == nil {
+			return false
+		}
+	}
+	return true
+}
+
 // Compare orders two application versions: numeric parts as numbers, letters as text,
 // missing parts as zero ("24.08" equals "24.08.00.0"). An empty version is the lowest.
+// Letters where the other version has a number mark a pre-release ("1.0beta" < "1.0"),
+// except a post-release suffix where the other version has ended: OpenSSL "1.1.1k" and
+// OpenSSH "9.6p1" are later than "1.1.1" and "9.6" (postRelease).
 func Compare(a, b string) int {
 	if a == b {
 		return 0
@@ -673,8 +726,14 @@ func Compare(a, b string) int {
 				return 1
 			}
 		case ex == nil:
+			if i >= len(pa) && postRelease(pb, i) {
+				return -1 // 1.1.1 < 1.1.1k
+			}
 			return 1 // 1.0 > 1.0beta
 		case ey == nil:
+			if i >= len(pb) && postRelease(pa, i) {
+				return 1
+			}
 			return -1
 		default:
 			if c := strings.Compare(strings.ToLower(x), strings.ToLower(y)); c != 0 {
