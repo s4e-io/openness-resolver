@@ -687,6 +687,183 @@
   "verified": true
  },
  {
+  "id": "apache-httpd",
+  "name": "Apache HTTP Server",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "apache:http_server"
+  ],
+  "update": "Update Apache HTTP Server to a fixed 2.4 release",
+  "verified": true
+ },
+ {
+  "id": "apache-tomcat",
+  "name": "Apache Tomcat",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "apache:tomcat"
+  ],
+  "update": "Update to the latest release of the Apache Tomcat line",
+  "verified": true
+ },
+ {
+  "id": "java-runtime",
+  "name": "Java runtime",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "oracle:jdk",
+   "oracle:jre",
+   "oracle:openjdk"
+  ],
+  "update": "Update the Java runtime to the latest update of its release",
+  "exact_up_to": true,
+  "same_branch": true,
+  "verified": true
+ },
+ {
+  "id": "mariadb-server",
+  "name": "MariaDB Server",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "mariadb:mariadb"
+  ],
+  "update": "Update to the latest release of the MariaDB Server line",
+  "verified": true
+ },
+ {
+  "id": "mongodb",
+  "name": "MongoDB Server",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "mongodb:mongodb"
+  ],
+  "update": "Update to the latest patch release of the MongoDB Server line",
+  "verified": true
+ },
+ {
+  "id": "mysql-server",
+  "name": "MySQL Server",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "oracle:mysql",
+   "mysql:mysql"
+  ],
+  "update": "Update to the latest release of the MySQL Server line",
+  "verified": true
+ },
+ {
+  "id": "nginx",
+  "name": "nginx",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "f5:nginx",
+   "nginx:nginx"
+  ],
+  "update": "Update nginx to a fixed release",
+  "verified": true
+ },
+ {
+  "id": "openssh-server",
+  "name": "OpenSSH",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "openbsd:openssh"
+  ],
+  "update": "Update OpenSSH to a fixed release",
+  "verified": true
+ },
+ {
+  "id": "openssl",
+  "name": "OpenSSL",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "openssl:openssl"
+  ],
+  "update": "Update OpenSSL to a fixed release of its line",
+  "verified": true
+ },
+ {
+  "id": "oracle-database",
+  "name": "Oracle Database",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "oracle:database_server"
+  ],
+  "update": "Apply the latest Release Update of the release with OPatch (opatch apply), or upgrade to a supported release",
+  "exact_up_to": true,
+  "same_branch": true,
+  "verified": true
+ },
+ {
+  "id": "postgresql",
+  "name": "PostgreSQL",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "postgresql:postgresql"
+  ],
+  "update": "Update to the latest minor release of the PostgreSQL major version",
+  "same_branch": true,
+  "verified": true
+ },
+ {
+  "id": "redis",
+  "name": "Redis",
+  "kind": "software",
+  "match": {
+   "name": ""
+  },
+  "version": {},
+  "cpe": [
+   "redis:redis"
+  ],
+  "update": "Update to the latest patch release of the Redis line",
+  "verified": true
+ },
+ {
   "id": "2BrightSparks.SyncBackFree",
   "name": "SyncBackFree",
   "match": {

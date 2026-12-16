@@ -12,7 +12,8 @@ import (
 
 // AdvisoriesFormat is the format of the advisories file the Openness backend publishes
 // in its data mirror (source "advisories"): security advisories written by Openness for
-// products of the application catalog, used while the NVD has not analyzed their CVEs.
+// products of the application catalog (application and software entries), used while the
+// NVD has not analyzed their CVEs.
 const AdvisoriesFormat = "openness-advisories/1"
 
 // Advisory states. Only active advisories produce findings; a withdrawn one is kept in the
@@ -121,12 +122,15 @@ func (d *Data) SetAdvisories(a *Advisories) {
 // the CVEs the NVD does not list for the product (seen). A CVE named by several advisories is one finding:
 // every range of every advisory counts, the highest fixed version among the ranges the
 // version is in and the highest severity win, and the finding names each advisory. It
-// returns the CVEs it added.
-func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool, out *[]Finding) (cves []string, worst, fixed string) {
+// returns the CVEs and finding ids it added as vulnerable; a software entry's possible
+// findings (software.go, gap is the base-release-only case) are added but not returned.
+func (d *Data) advisoryVulns(p *Product, ver, scope string, gap bool, seen map[string]bool, out *[]Finding) (cves, ids []string, worst, fixed string) {
 	type hit struct {
 		advs     []*Advisory
 		fix, sev string
 		cvss     float64
+		why      string
+		older    bool
 	}
 	hits := map[string]*hit{}
 	var order []string
@@ -135,15 +139,26 @@ func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool
 			if seen[v.CVE] {
 				continue
 			}
-			fix, ok := affectedMax(ver, v.Ranges)
+			var fix, why string
+			var ok, older bool
+			if !gap {
+				fix, ok = affectedMax(ver, v.Ranges)
+			}
+			if !ok && p.isSoftware() {
+				if why, older = p.possible(ver, v.Ranges, gap); why != "" {
+					ok = true
+				}
+			}
 			if !ok {
 				continue
 			}
 			h := hits[v.CVE]
 			if h == nil {
-				h = &hit{}
+				h = &hit{why: why, older: older}
 				hits[v.CVE] = h
 				order = append(order, v.CVE)
+			} else if why == "" {
+				h.why, h.older = "", false // one advisory's range holds the version: vulnerable
 			}
 			h.advs = append(h.advs, adv)
 			if fix != "" && Compare(fix, h.fix) > 0 {
@@ -157,6 +172,10 @@ func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool
 			}
 		}
 	}
+	prefix, what := "app:", "application"
+	if p.isSoftware() {
+		prefix, what = "software:", "software"
+	}
 	for _, cve := range order {
 		h := hits[cve]
 		seen[cve] = true
@@ -164,28 +183,36 @@ func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool
 		if sev == "" {
 			sev = "unknown"
 		}
-		ids := make([]string, 0, len(h.advs))
+		names := make([]string, 0, len(h.advs))
 		for _, a := range h.advs {
-			ids = append(ids, a.ID)
+			names = append(names, a.ID)
 		}
 		first := h.advs[0]
 		f := Finding{
-			FindingID: "app:" + p.ID + ":" + ver + ":" + cve, Scope: scope, State: "vulnerable", Severity: sev,
-			CVEID: cve, AdvisoryIDs: ids, BinaryPackage: p.Name, SourcePackage: p.ID,
+			FindingID: prefix + p.ID + ":" + ver + ":" + cve, Scope: scope, State: "vulnerable", Severity: sev,
+			CVEID: cve, AdvisoryIDs: names, BinaryPackage: p.Name, SourcePackage: p.ID,
 			InstalledVersion: ver, FixedVersion: h.fix, Verified: p.Verified,
 			Advisory: first.ID, AdvisoryURL: first.URL,
 			Reasons: []string{fmt.Sprintf("%s %s is in an affected range of Openness advisory %s; the NVD has not analyzed this CVE for the product yet",
-				p.Name, ver, strings.Join(ids, ", "))},
+				p.Name, ver, strings.Join(names, ", "))},
+		}
+		if h.why != "" {
+			f.State, f.FixedVersion, f.olderLine = statePossible, "", h.older
+			f.Reasons = []string{fmt.Sprintf("%s %s may be affected by Openness advisory %s: %s", p.Name, ver, strings.Join(names, ", "), h.why)}
 		}
 		if h.cvss > 0 {
 			score := h.cvss
 			f.CVSSScore = &score
 		}
 		if !p.Verified {
-			f.Reasons = append(f.Reasons, "application matched to the catalog automatically, not reviewed yet")
+			f.Reasons = append(f.Reasons, what+" matched to the catalog automatically, not reviewed yet")
 		}
 		*out = append(*out, f)
+		if f.State != "vulnerable" {
+			continue
+		}
 		cves = append(cves, cve)
+		ids = append(ids, f.FindingID)
 		if sevRank[sev] > sevRank[worst] {
 			worst = sev
 		}
@@ -193,7 +220,7 @@ func (d *Data) advisoryVulns(p *Product, ver, scope string, seen map[string]bool
 			fixed = h.fix
 		}
 	}
-	return cves, worst, fixed
+	return cves, ids, worst, fixed
 }
 
 // affectedMax is affected over every range: whether version v is in one, and the highest

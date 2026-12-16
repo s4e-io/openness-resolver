@@ -192,7 +192,7 @@ openness-resolver feed sync --source app-mapper --data-dir data
 
 | Flag | Description | Example |
 |---|---|---|
-| `--for <file>` | Sync the sources the asset in this `.openness` file needs: its host release, the release of every container image in it, `osv-pypi` when it lists PyPI packages, and `app-mapper` for Windows or applications. A network device file (`openness-device/1`) selects `app-mapper`. | `--for host.openness` |
+| `--for <file>` | Sync the sources the asset in this `.openness` file needs: its host release, the release of every container image in it, `osv-pypi` when it lists PyPI packages, and `app-mapper` for Windows, applications or software instances. A network device file (`openness-device/1`) selects `app-mapper`. | `--for host.openness` |
 | `--source <id>` | Sync one source: a registry id (see `feed list`) or a release id built from the patterns in [Data sources](#data-sources). An unknown id is an error. | `--source alpine-secdb-v3.20` |
 | `--vendor <name>` | Sync every enabled source of one vendor: `almalinux`, `alpine`, `amazon`, `debian`, `microsoft`, `openness` (the `app-mapper` source), `opensuse`, `oracle`, `rhel`, `rocky`, `ubuntu`. Any other value is an error. | `--vendor debian` |
 | `--all` | Sync every enabled registry source (all vendors, every supported release). Default `false`. | `--all` |
@@ -333,6 +333,12 @@ The application mapper is picked in this order: `--mapper <file>` when given, el
 into the binary. `rule_coverage.sources[]` names the one used: `source` is `app-mapper`
 (synced), `app-mapper-file` (`--mapper`) or `app-mapper-builtin`, with its `version` and,
 when its metadata says so, `url`, `sha256` and `downloaded_at`.
+
+The mapper is used for Windows applications, network devices and server software the
+collector's `software_inventory` catalog found (Oracle Database, PostgreSQL, nginx, OpenSSL
+and the like): a `software` entry compares the version with the NVD ranges and Openness
+advisories of its product, unless a distribution package that was evaluated owns the files
+(`software_inventory[].resolution`, [docs/findings-contract.md](docs/findings-contract.md)).
 
 Every source with a `downloaded_at` also gets `age_days` and `stale`. When a source is
 older than `--stale-after` allows, `resolve` prints one warning line to stderr

@@ -385,6 +385,9 @@ func sourcesForEvidence(path string, months int) ([]rules.AdvisorySource, []stri
 	if plat.DistributionID != "windows" && len(lr.Doc.Applications) > 0 {
 		out = append(out, mapperSrc)
 		notes = append(notes, fmt.Sprintf("host: %d applications -> app-mapper", len(lr.Doc.Applications)))
+	} else if n := len(lr.SoftwareInventoryRecords()); plat.DistributionID != "windows" && n > 0 {
+		out = append(out, mapperSrc)
+		notes = append(notes, fmt.Sprintf("host: %d software instances -> app-mapper", n))
 	}
 	for _, g := range containers.BuildInventory(lr.ContainerRecords()).Groups {
 		digest := short(g.ImageDigest, 20)
@@ -1021,8 +1024,9 @@ func cmdResolve(args []string) error {
 	}
 
 	engine := resolver.NewEngine(rs)
-	// The mapper is read when it can be used (a Windows host) or was named.
-	if *mapper != "" || platform.FromOS(lr.Doc.OperatingSystem, lr.Doc.Kernel).DistributionID == "windows" {
+	// The mapper is read when it can be used (a Windows host, or software the collector's
+	// catalog found) or was named.
+	if *mapper != "" || platform.FromOS(lr.Doc.OperatingSystem, lr.Doc.Kernel).DistributionID == "windows" || len(lr.Doc.SoftwareInventory) > 0 {
 		if engine.Apps, engine.AppSource, err = selectMapper(*mapper, *dataDir); err != nil {
 			return err
 		}

@@ -38,6 +38,9 @@ type Finding struct {
 	// AdvisoryURL its page.
 	Advisory    string
 	AdvisoryURL string
+	// olderLine marks a possible finding of a release line older than every line the CVE
+	// names (software.go).
+	olderLine bool
 }
 
 // Remediation is the update card of one application version.

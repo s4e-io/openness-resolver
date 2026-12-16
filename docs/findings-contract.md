@@ -113,12 +113,16 @@ The distribution's origin and vendor strings are data: `internal/pkgs/origins.js
 
 ## `software_inventory[]`
 
-Pass-through of the collector's `software_instance` records (schema 1.5.0+)
-with the resolver's stance. There is no vendor feed for these products yet,
-so no instance gets a vulnerability verdict of its own. An instance whose
-files belong to a distribution package is the content of that package: the
-distribution advisories already judged it, so it is `covered_by_package`
-and is not listed in `unknowns[]`.
+The collector's `software_instance` records (schema 1.5.0+) with the
+resolver's stance. An instance a `software` entry of the application mapper
+knows (by `product_key`, the entry id, or by the `cpe_prefix` vendor:product) is
+compared with the NVD ranges and Openness advisories of the entry's CPEs; its
+findings join the host's (`software:<entry>:<version>:<CVE>`, scope `host`,
+detection `nvd_cpe_version_range` or `openness_advisory_range`) with one
+`update_application` card per product version. An instance whose files belong to
+a distribution package is the content of that package: the distribution
+advisories already judged it, so it is `covered_by_package`, gets no finding of
+its own and is not listed in `unknowns[]`.
 
 | Field | Meaning |
 |---|---|
@@ -126,13 +130,38 @@ and is not listed in `unknowns[]`.
 | `product_key`, `vendor`, `product`, `cpe_prefix` | Catalog identity |
 | `scope`, `install_path` | Where it was found |
 | `version`, `version_source` | What the collector read and from which file/registry key; omitted when unreadable |
+| `gap` | The collector's gap: `update_level_unknown` when only the base release was read (Oracle `19.0.0.0.0`) |
+| `role` | Catalog role marker: `grid_infrastructure` for an Oracle Grid Infrastructure home |
 | `patch_ids[]` | Vendor patch identifiers (Oracle oneoffs) |
 | `running`, `ports[]` | Presence signals |
 | `confidence` | `direct` (version read) or `presence_only` |
 | `catalog_verified` | `false` means the collector catalog entry was never exercised on a real install; treat the reading as unproven |
 | `owner_package`, `owner_package_status` | The package owning the instance's files and what the collector found: `owned`, `not_owned`, `not_checked` (collector schema 1.7.0+; omitted on older evidence) |
-| `resolution.status` | `covered_by_package`, `no_rules_for_product` or `version_unreadable` |
+| `catalog_entry`, `cves` | The mapper's software entry that matched, and how many findings the instance got |
+| `resolution.status` | See below |
 | `resolution.reasons[]` | Human-readable reasons, including `catalog_entry_unverified` |
+
+| `resolution.status` | Meaning | In `unknowns[]` |
+|---|---|---|
+| `evaluated` | Compared; the findings say what is affected (none: no known CVE) | no |
+| `update_level_unknown` | Only the base release was read; every CVE with a range on that release line is `potentially_vulnerable` | yes |
+| `unsupported_release` | An `exact_up_to` product (the vendor lists only supported releases) on a line older than every line some CVEs name (Oracle Database 12.2 against CVEs for 19, 21 and 23); those CVEs are `potentially_vulnerable` | no (its findings are) |
+| `covered_by_package` | Owned by a distribution package the distribution advisories judged | no |
+| `covered_by_database_home` | Oracle Grid Infrastructure home on a host with a database home of the product; the database home carries the database CVEs. A host with only a Grid home is judged through it | no |
+| `covered_by_application` | Windows: the same product and version was judged as an Add/Remove Programs application | no |
+| `possibly_backported` | Owned by a package no distribution rule judged: a distribution package of a host whose packages were not evaluated, a package of unknown origin (apt lists removed, as in most container images) or one missing from the inventory. The build may carry backported fixes, so the upstream comparison's findings are `potentially_vulnerable`, without a card | yes |
+| `package_not_evaluated` | Linux evidence before collector schema 1.7.0: ownership not reported, so the upstream version is not compared | yes |
+| `no_rules_for_product` | No software entry (or no mapper) for the product | yes |
+| `version_unreadable` | No usable version | yes |
+| `catalog_entry_unverified` | Only an unreviewed software entry matches; `--app-unverified` uses it | yes |
+
+Instances of one entry and version share one set of findings. Instances no
+package owns, instances the collector could not ask about (Windows, no package
+database) and instances owned by a third-party package that no distribution rule
+judged are compared. An instance is `covered_by_package` when a distribution
+package owns it on a host whose packages were evaluated, or when any owning
+package has findings from the distribution rules (its CVEs are reported once,
+on the package).
 
 ## Third-party Windows applications (application mapper)
 
@@ -211,8 +240,11 @@ Metadata file (`<data-dir>/mapper/app-mapper.json.gz.meta.json`):
  "update":"winget upgrade --id Mozilla.Firefox.ESR","same_branch":true,"verified":true}
 ```
 
-`kind` is `application` (the default when absent) or `device`. An entry of any other
-kind is ignored, so an older build reads a newer catalog. A device entry:
+`kind` is `application` (the default when absent), `device` or `software`. An entry of
+any other kind is ignored, so an older build reads a newer catalog. A software entry
+has no match keys: it matches a `software_inventory` instance whose `product_key` is
+its `id` or whose `cpe_prefix` names one of its `cpe[]` (see `software_inventory[]`);
+`version.regex`, `format` and `parts` may reshape the collector's version. A device entry:
 
 ```json
 {"id":"cisco.ios-xe","name":"Cisco IOS XE","kind":"device",
@@ -283,3 +315,4 @@ Output, the normal findings document:
 | 2 (additive) | `asset.evidence_integrity`, coverage state `partial` for package gaps, gap kinds `no_packages`, `unknown_distribution`, `invalid_package_records`, `packages_truncated`, gap `count` and `detail`, unknowns kind `package_record` |
 | 2 (additive) | Debian, Ubuntu and RPM-family container findings (scope `container`), gap kind `container_not_covered` |
 | 2 (additive) | `package_origins`, gap kind `third_party_packages`, unknowns kind `package`, software `owner_package`, `owner_package_status` and resolution status `covered_by_package` |
+| 2 (additive) | catalog kind `software`, software findings and cards, software `gap`, `role`, `catalog_entry`, `cves` and resolution statuses `evaluated`, `update_level_unknown`, `unsupported_release`, `covered_by_database_home`, `covered_by_application`, `possibly_backported`, `package_not_evaluated` |
