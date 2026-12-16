@@ -7,6 +7,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-16
+
 ### Added
 
 - **Server software CVEs**: catalog entries of kind `software` match the collector's `software_inventory` instances by `product_key` (the entry id) or `cpe_prefix`, and compare the collector's version with the NVD ranges and Openness advisories of the entry's CPEs. Findings use the application finding shape (`software:<entry>:<version>:<CVE>`, scope `host`) with one `update_application` card per product version. New resolution statuses: `evaluated`, `update_level_unknown` (only the base release was read; the CVEs of that release line are `potentially_vulnerable`), `unsupported_release` (an `exact_up_to` product on a release line older than every line a CVE names; those CVEs are `potentially_vulnerable`), `covered_by_database_home` (an Oracle Grid Infrastructure home on a host with a database home), `covered_by_application` (a Windows product already judged from Add/Remove Programs) `possibly_backported` (owned by a package no distribution rule judged, such as a package of unknown origin in a container image: findings are `potentially_vulnerable`) and `package_not_evaluated` (Linux evidence without owner facts). An instance owned by an evaluated distribution package, or by any package the distribution rules judged, stays `covered_by_package`. Instances carry `gap`, `role`, `catalog_entry` and `cves`.
