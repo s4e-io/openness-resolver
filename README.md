@@ -1,5 +1,7 @@
 # Openness Vulnerability Scanner: resolver
 
+> Part of **[openness](https://github.com/s4e-io/openness)**, the open source vulnerability scanner for Windows and Linux servers. Start there for the overview and the install script, and star that repository to follow the project.
+
 `openness-resolver` is the resolver of the Openness Vulnerability Scanner. It turns a host
 snapshot into an explainable list of vulnerabilities. It reads an `.openness` evidence file
 (packages, kernel, containers, Python packages, applications and Windows build of one host,
